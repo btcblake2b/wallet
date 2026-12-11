@@ -9,7 +9,7 @@ import 'fiat_currency.dart';
 
 /// Cambi USDT → valute fiat, letti on-demand da Coinbase.
 ///
-/// // PERCHÉ esiste: il prezzo di XBT è quotato in USDC (NeoXEX) e non esiste
+/// // PERCHÉ esiste: il prezzo di XBT è quotato in USDT (NonKYC) e non esiste
 /// // una coppia EUR/XBT, quindi il controvalore in euro (o altra valuta) si
 /// // ottiene convertendo: XBT → USDT → EUR col cambio **USDT/EUR reale**.
 /// // Coinbase espone il cambio di tutte le valute in una sola richiesta

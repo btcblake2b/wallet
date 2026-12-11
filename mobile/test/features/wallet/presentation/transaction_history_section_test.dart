@@ -87,6 +87,42 @@ void main() {
     expect(retried, isTrue);
   });
 
+  testWidgets('mostra il motivo e i dettagli tecnici dell\'errore',
+      (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const TransactionHistorySection(
+          transactions: [],
+          isLoading: false,
+          error: 'boom',
+          errorReason: 'Network unavailable. Check your connection.',
+          errorDetails: 'FormatException: Serve un mnemonic o un account xpub.',
+        ),
+      ),
+    );
+    await tester.tap(find.text('Transactions'));
+    await tester.pump();
+
+    // Il motivo è sempre visibile; il dettaglio tecnico resta collassato.
+    expect(
+      find.text('Network unavailable. Check your connection.'),
+      findsOneWidget,
+    );
+    expect(find.text('Technical details'), findsOneWidget);
+    expect(
+      find.text('FormatException: Serve un mnemonic o un account xpub.'),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Technical details'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('FormatException: Serve un mnemonic o un account xpub.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('rende righe in/out con segno e colore', (tester) async {
     final txs = [
       _tx(direction: TxDirection.incoming, amountSats: 50000),

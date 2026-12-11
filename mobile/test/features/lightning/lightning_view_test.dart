@@ -27,7 +27,11 @@ void main() {
     store = LightningConnectionStore();
   });
 
-  Widget buildView({bool hideNodeConnect = false, VoidCallback? onOpenSwap}) =>
+  Widget buildView({
+    bool hideNodeConnect = false,
+    VoidCallback? onOpenSwap,
+    Future<int?> Function()? tipHeightProvider,
+  }) =>
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -38,6 +42,7 @@ void main() {
             connectionStore: store,
             hideNodeConnect: hideNodeConnect,
             onOpenSwap: onOpenSwap,
+            tipHeightProvider: tipHeightProvider,
           ),
         ),
       );
@@ -55,7 +60,8 @@ void main() {
   // `kIsWeb` non rende testabile in unit test.
   testWidgets('web (hideNodeConnect): niente CTA nodo, solo swap + nota',
       (tester) async {
-    await tester.pumpWidget(buildView(hideNodeConnect: true, onOpenSwap: () {}));
+    await tester
+        .pumpWidget(buildView(hideNodeConnect: true, onOpenSwap: () {}));
     await tester.pumpAndSettle();
 
     expect(find.text('Connect node'), findsNothing);
@@ -285,5 +291,49 @@ void main() {
     await tester.tap(find.text('All channels (3)'));
     await tester.pumpAndSettle();
     expect(find.byType(LightningChannelCard), findsNWidgets(3));
+  });
+
+  // ── Controllo di chain (il nodo collegato non è la mainnet blake2b) ────────
+  // PERCHÉ: l'URI NWC non porta con sé la chain e sia `chain_hash` sia
+  // `get_info.network` sono identici sulle due mainnet — il controllo usa la
+  // rete dichiarata e l'altezza del nodo contro il tip del nostro explorer.
+
+  testWidgets('chain check: nodo allineato → nessun avviso', (tester) async {
+    await tester.runAsync(() => service.connect(connection));
+    await tester.pumpWidget(buildView(tipHeightProvider: () async => 971913));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Node on a different chain'), findsNothing);
+  });
+
+  testWidgets('chain check: altezze incompatibili → avviso', (tester) async {
+    await tester.runAsync(() => service.connect(connection));
+    await tester.pumpWidget(buildView(tipHeightProvider: () async => 981000));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Node on a different chain'), findsOneWidget);
+    expect(
+      find.textContaining('different chain or node not synced'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('chain check: rete diversa → avviso e deposito bloccato',
+      (tester) async {
+    service = LightningServiceMock(networkOverride: 'testnet');
+    await tester.runAsync(() => service.connect(connection));
+    await tester.pumpWidget(buildView(tipHeightProvider: () async => 971913));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Node on a different chain'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Deposit'), 300);
+    await tester.tap(find.text('Deposit'));
+    await tester.pumpAndSettle();
+
+    // PERCHÉ: su un'altra rete l'indirizzo del nodo non è nostro — la
+    // schermata di deposito non deve nemmeno aprirsi.
+    expect(find.text('On-chain deposit'), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }

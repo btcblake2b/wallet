@@ -486,6 +486,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get walletDetailTxError => 'Impossible de charger les transactions';
 
   @override
+  String get walletErrorSeedUnavailable =>
+      'La seed de ce portefeuille n\'est pas lisible sur cet appareil. Déverrouille le coffre (si demandé) ou réimporte le portefeuille depuis ta sauvegarde de 12/24 mots.';
+
+  @override
+  String get walletErrorSeedMismatch =>
+      'La seed enregistrée ne correspond pas aux adresses de ce portefeuille. Réimporte le portefeuille depuis ta sauvegarde.';
+
+  @override
+  String get walletErrorDerivation =>
+      'La clé publique ou le chemin de dérivation de ce portefeuille n\'est pas valide. Réimporte-le depuis ta sauvegarde de 12/24 mots.';
+
+  @override
+  String get walletErrorDetailsTitle => 'Détails techniques';
+
+  @override
   String get walletDetailTxExport => 'Exporter';
 
   @override
@@ -868,7 +883,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'Cette politique de confidentialité est provisoire et sera remplacée par la version définitive publiée sur le site officiel lorsqu\'elle sera disponible.\n\n1) DONNÉES SUR L\'APPAREIL. L\'application n\'exige pas de compte et n\'enregistre pas de données personnelles sur les serveurs de l\'auteur. La phrase de récupération chiffrée (AES-256-GCM), les préférences et les consentements restent UNIQUEMENT sur votre appareil.\n\n2) DONNÉES TRANSMISES À DES TIERS POUR LE FONCTIONNEMENT. Pour afficher le solde et les frais, l\'application interroge des API publiques de tiers :\n• mempool.guide (explorateur de blockchain).\n• Si mempool.guide n\'est pas disponible, l\'app peut interroger deux miroirs communautaires compatibles Esplora (mempool.kilombino.com, mempool.maveth.ca). Cette option peut être désactivée dans les Réglages.\n• Si vous activez le prix automatique dans les Réglages, l\'app lit la dernière transaction XBT/USDC à la demande depuis neoxa.exchange (NeoXEX). Si votre devise n\'est pas USD, l\'app lit aussi les taux USDT depuis api.coinbase.com. Les deux peuvent être désactivés dans les Réglages.\nÀ chaque requête, votre adresse IP et l\'adresse publique du portefeuille interrogé sont transmises. Les clés privées et la phrase de récupération ne sont JAMAIS transmises.\n\n3) AUCUN TRACEUR. Aucune analyse, aucune publicité, aucun cookie au sein de l\'application.\n\n4) DROITS (GDPR art. 13-14). Vous disposez des droits d\'accès, de rectification, d\'effacement et d\'opposition en écrivant au responsable du traitement : $holder — $email. Étant donné que nous ne conservons pas de données personnelles, ces droits sont déjà largement garantis par le fait que les données restent sur votre appareil.';
+    return 'Cette politique de confidentialité est provisoire et sera remplacée par la version définitive publiée sur le site officiel lorsqu\'elle sera disponible.\n\n1) DONNÉES SUR L\'APPAREIL. L\'application n\'exige pas de compte et n\'enregistre pas de données personnelles sur les serveurs de l\'auteur. La phrase de récupération chiffrée (AES-256-GCM), les préférences et les consentements restent UNIQUEMENT sur votre appareil.\n\n2) DONNÉES TRANSMISES À DES TIERS POUR LE FONCTIONNEMENT. Pour afficher le solde et les frais, l\'application interroge des API publiques de tiers :\n• mempool.guide (explorateur de blockchain).\n• Si mempool.guide n\'est pas disponible, l\'app peut interroger deux miroirs communautaires compatibles Esplora (mempool.kilombino.com, mempool.maveth.ca). Cette option peut être désactivée dans les Réglages.\n• Si vous activez le prix automatique dans les Réglages, l\'app lit le prix XBT/USDT à la demande depuis api.nonkyc.io (NonKYC). Si votre devise n\'est pas USD, l\'app lit aussi les taux USDT depuis api.coinbase.com. Les deux peuvent être désactivés dans les Réglages.\nÀ chaque requête, votre adresse IP et l\'adresse publique du portefeuille interrogé sont transmises. Les clés privées et la phrase de récupération ne sont JAMAIS transmises.\n\n3) AUCUN TRACEUR. Aucune analyse, aucune publicité, aucun cookie au sein de l\'application.\n\n4) DROITS (GDPR art. 13-14). Vous disposez des droits d\'accès, de rectification, d\'effacement et d\'opposition en écrivant au responsable du traitement : $holder — $email. Étant donné que nous ne conservons pas de données personnelles, ces droits sont déjà largement garantis par le fait que les données restent sur votre appareil.';
   }
 
   @override
@@ -1618,6 +1633,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get lightningDepositWarning =>
       'Envoyez uniquement sur le réseau blake2b. Les fonds envoyés sur le mauvais réseau sont perdus.';
+
+  @override
+  String get lightningNodeChainMismatchTitle => 'Nœud sur une autre chaîne';
+
+  @override
+  String lightningNodeChainNetworkMismatch(Object network) {
+    return 'Le nœud annonce le réseau $network, pas le mainnet blake2b : ses adresses appartiennent à une autre chaîne. Ne déposez pas sur ce nœud.';
+  }
+
+  @override
+  String lightningNodeChainHeightMismatch(Object node, Object wallet) {
+    return 'Le nœud est au bloc $node, le portefeuille au $wallet : chaîne différente ou nœud non synchronisé. Ne déposez pas tant qu\'ils ne sont pas alignés.';
+  }
 
   @override
   String get lightningOnchainSendTitle => 'Envoi on-chain';
@@ -2845,11 +2873,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fiatPriceSetDesc =>
-      'Le prix utilisé pour la contre-valeur : saisis-le ou laisse l\'app le lire depuis NeoXEX.';
+      'Le prix utilisé pour la contre-valeur : saisis-le ou laisse l\'app le lire depuis NonKYC.';
 
   @override
   String get fiatPriceDialogBody =>
-      'Saisis le prix de 1 XBT en USD. Si tu préfères, active le prix automatique dans les Réglages : l\'app lit alors la dernière transaction XBT/USDC depuis NeoXEX à la demande (et le taux USDT de la devise choisie). La valeur affichée est indicative, pas une cotation.';
+      'Saisis le prix de 1 XBT en USD. Si tu préfères, active le prix automatique dans les Réglages : l\'app lit alors le prix XBT/USDT depuis NonKYC à la demande (et le taux USDT de la devise choisie). La valeur affichée est indicative, pas une cotation.';
 
   @override
   String get fiatPriceFieldLabel => 'Prix de 1 XBT';
@@ -2865,8 +2893,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fiatPriceManualNote => 'ton prix, pas une cotation';
 
   @override
-  String get fiatPriceMarketNote =>
-      'prix du marché, dernière transaction NeoXEX';
+  String get fiatPriceMarketNote => 'prix du marché, ticker NonKYC';
 
   @override
   String get fiatPriceCurrency => 'Devise de la contre-valeur';
@@ -2879,18 +2906,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Taux de change indisponible : connecte-toi à internet et réessaie.';
 
   @override
-  String get fiatPriceAuto => 'Récupérer le prix depuis NeoXEX';
+  String get fiatPriceAuto => 'Récupérer le prix depuis NonKYC';
 
   @override
   String get fiatPriceAutoDesc =>
-      'Lit la dernière transaction XBT/USDC à la demande. Pas de polling, pas de requêtes en arrière-plan.';
+      'Lit le prix XBT/USDT à la demande. Pas de polling, pas de requêtes en arrière-plan.';
 
   @override
-  String get fiatPriceAutoUpdated => 'Prix mis à jour depuis NeoXEX';
+  String get fiatPriceAutoUpdated => 'Prix mis à jour depuis NonKYC';
 
   @override
   String get fiatPriceAutoFailed =>
-      'NeoXEX est injoignable : le prix précédent est conservé.';
+      'NonKYC est injoignable : le prix précédent est conservé.';
 
   @override
   String get balanceChangeUnitHint =>

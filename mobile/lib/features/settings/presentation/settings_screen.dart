@@ -334,16 +334,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await FiatPrice.instance.setEnabled(value);
   }
 
-  /// Attiva/disattiva la lettura automatica del prezzo da NeoXEX.
+  /// Attiva/disattiva la lettura automatica del prezzo da NonKYC.
   ///
   /// // PERCHÉ: all'accensione si fa subito un fetch on-demand — se riesce,
   /// // il prezzo compare senza che l'utente debba aprirlo a mano; se
-  /// // Coinbase/NeoXEX non rispondono (offline, piazza giù) il toggle resta
+  /// // Coinbase/NonKYC non rispondono (offline, piazza giù) il toggle resta
   /// // attivo e il prossimo refresh riproverà.
   Future<void> _toggleFiatPriceAuto(bool value) async {
     await FiatPrice.instance.setAuto(value);
     if (!value) return;
-    final ok = await FiatPrice.instance.refreshFromNeoxex();
+    final ok = await FiatPrice.instance.refreshFromNonkyc();
     // PERCHÉ anche il cambio: con una valuta diversa da USD il controvalore
     // resta assente finché non c'è il cambio USDT→valuta.
     if (FiatPrice.instance.currency != FiatCurrency.usd) {
@@ -517,10 +517,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ? null
                         : _toggleFiatPrice,
                   ),
-                  // PERCHÉ (29/10): NeoXEX è l'unica piazza XBT con API
-                  // pubblica (verificata: neoxa.exchange). L'auto è un toggle
-                  // separato: legge il prezzo on-demand, non accende da sola
-                  // il controvalore e non fa polling.
+                  // PERCHÉ (11/12): NonKYC espone un'API v2 pubblica per il
+                  // ticker XBT/USDT (verificata: api.nonkyc.io). L'auto è un
+                  // toggle separato: legge il prezzo on-demand, non accende
+                  // da sola il controvalore e non fa polling.
                   SwitchListTile(
                     secondary: const Icon(Icons.sync_outlined),
                     title: Text(loc.fiatPriceAuto),

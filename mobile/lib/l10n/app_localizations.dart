@@ -942,6 +942,30 @@ abstract class AppLocalizations {
   /// **'Failed to load transactions'**
   String get walletDetailTxError;
 
+  /// No description provided for @walletErrorSeedUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This wallet\'\'s seed cannot be read on this device. Unlock the vault (if asked) or re-import the wallet from your 12/24-word backup.'**
+  String get walletErrorSeedUnavailable;
+
+  /// No description provided for @walletErrorSeedMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored seed does not match this wallet\'\'s addresses. Re-import the wallet from your backup.'**
+  String get walletErrorSeedMismatch;
+
+  /// No description provided for @walletErrorDerivation.
+  ///
+  /// In en, this message translates to:
+  /// **'This wallet\'\'s public key or derivation path is not valid. Re-import it from your 12/24-word backup.'**
+  String get walletErrorDerivation;
+
+  /// No description provided for @walletErrorDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get walletErrorDetailsTitle;
+
   /// No description provided for @walletDetailTxExport.
   ///
   /// In en, this message translates to:
@@ -1593,7 +1617,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyContent.
   ///
   /// In en, this message translates to:
-  /// **'This Privacy Policy is provisional and will be replaced by the final version published on the official website when available.\n\n1) DATA ON YOUR DEVICE. The app does not require an account and does not store personal data on servers operated by the author. The encrypted seed (AES-256-GCM), preferences and consents remain ONLY on your device.\n\n2) DATA SENT TO THIRD PARTIES FOR OPERATION. To display balance and fees the app queries public third-party APIs:\n• mempool.guide (blockchain explorer).\n• If mempool.guide is unavailable, the app may query two community Esplora-compatible mirrors (mempool.kilombino.com, mempool.maveth.ca). This can be turned off in Settings.\n• If you enable the automatic price in Settings, the app reads the last XBT/USDC trade from neoxa.exchange (NeoXEX) on demand. If your value currency is not USD, the app also reads the USDT exchange rates from api.coinbase.com. Both can be turned off in Settings.\nEach request transmits your IP address and the public address of the queried wallet. Private keys and the seed are NEVER transmitted.\n\n3) NO TRACKERS. No analytics, no advertising, no cookies inside the app.\n\n4) RIGHTS (GDPR arts. 13-14). You have the right of access, rectification, erasure and objection by writing to the data controller: {holder} — {email}. Since we do not store personal data, these rights are already largely guaranteed by the fact that the data stays on your device.'**
+  /// **'This Privacy Policy is provisional and will be replaced by the final version published on the official website when available.\n\n1) DATA ON YOUR DEVICE. The app does not require an account and does not store personal data on servers operated by the author. The encrypted seed (AES-256-GCM), preferences and consents remain ONLY on your device.\n\n2) DATA SENT TO THIRD PARTIES FOR OPERATION. To display balance and fees the app queries public third-party APIs:\n• mempool.guide (blockchain explorer).\n• If mempool.guide is unavailable, the app may query two community Esplora-compatible mirrors (mempool.kilombino.com, mempool.maveth.ca). This can be turned off in Settings.\n• If you enable the automatic price in Settings, the app reads the XBT/USDT price from api.nonkyc.io (NonKYC) on demand. If your value currency is not USD, the app also reads the USDT exchange rates from api.coinbase.com. Both can be turned off in Settings.\nEach request transmits your IP address and the public address of the queried wallet. Private keys and the seed are NEVER transmitted.\n\n3) NO TRACKERS. No analytics, no advertising, no cookies inside the app.\n\n4) RIGHTS (GDPR arts. 13-14). You have the right of access, rectification, erasure and objection by writing to the data controller: {holder} — {email}. Since we do not store personal data, these rights are already largely guaranteed by the fact that the data stays on your device.'**
   String legalPrivacyContent(String holder, String email);
 
   /// No description provided for @legalSecurityContact.
@@ -2945,6 +2969,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send only on the blake2b network. Funds sent on the wrong network are lost.'**
   String get lightningDepositWarning;
+
+  /// No description provided for @lightningNodeChainMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Node on a different chain'**
+  String get lightningNodeChainMismatchTitle;
+
+  /// No description provided for @lightningNodeChainNetworkMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The node reports the {network} network, not the blake2b mainnet: its addresses belong to another chain. Do not deposit to this node.'**
+  String lightningNodeChainNetworkMismatch(Object network);
+
+  /// No description provided for @lightningNodeChainHeightMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The node is at block {node}, the wallet at {wallet}: different chain or node not synced. Do not deposit until they are aligned.'**
+  String lightningNodeChainHeightMismatch(Object node, Object wallet);
 
   /// No description provided for @lightningOnchainSendTitle.
   ///
@@ -5074,13 +5116,13 @@ abstract class AppLocalizations {
   /// No description provided for @fiatPriceSetDesc.
   ///
   /// In en, this message translates to:
-  /// **'The price used for the value: enter it yourself or let the app read it from NeoXEX.'**
+  /// **'The price used for the value: enter it yourself or let the app read it from NonKYC.'**
   String get fiatPriceSetDesc;
 
   /// No description provided for @fiatPriceDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter the price of 1 XBT in USD. If you prefer, turn on the automatic price in Settings: the app then reads the latest XBT/USDC trade from NeoXEX on demand (and the USDT exchange rate for the currency you pick). The value shown is indicative, not a quote.'**
+  /// **'Enter the price of 1 XBT in USD. If you prefer, turn on the automatic price in Settings: the app then reads the XBT/USDT price from NonKYC on demand (and the USDT exchange rate for the currency you pick). The value shown is indicative, not a quote.'**
   String get fiatPriceDialogBody;
 
   /// No description provided for @fiatPriceFieldLabel.
@@ -5110,7 +5152,7 @@ abstract class AppLocalizations {
   /// No description provided for @fiatPriceMarketNote.
   ///
   /// In en, this message translates to:
-  /// **'market price, latest NeoXEX trade'**
+  /// **'market price, NonKYC ticker'**
   String get fiatPriceMarketNote;
 
   /// No description provided for @fiatPriceCurrency.
@@ -5134,25 +5176,25 @@ abstract class AppLocalizations {
   /// No description provided for @fiatPriceAuto.
   ///
   /// In en, this message translates to:
-  /// **'Fetch the price from NeoXEX'**
+  /// **'Fetch the price from NonKYC'**
   String get fiatPriceAuto;
 
   /// No description provided for @fiatPriceAutoDesc.
   ///
   /// In en, this message translates to:
-  /// **'Reads the last XBT/USDC trade on demand. No polling, no background requests.'**
+  /// **'Reads the XBT/USDT price on demand. No polling, no background requests.'**
   String get fiatPriceAutoDesc;
 
   /// No description provided for @fiatPriceAutoUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Price updated from NeoXEX'**
+  /// **'Price updated from NonKYC'**
   String get fiatPriceAutoUpdated;
 
   /// No description provided for @fiatPriceAutoFailed.
   ///
   /// In en, this message translates to:
-  /// **'NeoXEX is unreachable: the previous price is kept.'**
+  /// **'NonKYC is unreachable: the previous price is kept.'**
   String get fiatPriceAutoFailed;
 
   /// No description provided for @balanceChangeUnitHint.

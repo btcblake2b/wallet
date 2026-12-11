@@ -1127,6 +1127,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ? LightningView(
                       lightningService: widget.lightningService!,
                       connectionStore: widget.lightningConnectionStore!,
+                      tipHeightProvider: widget.bitcoinService.fetchTipHeight,
                       onOpenSwap:
                           widget.swapService == null ? null : _openSwapScreen,
                     )
@@ -1147,8 +1148,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 // nello schermo → senza questa physics il
                                 // pull-to-refresh non si attiva (nessun
                                 // overscroll).
-                                physics:
-                                    const AlwaysScrollableScrollPhysics(),
+                                physics: const AlwaysScrollableScrollPhysics(),
                                 children: [
                                   if (!_disclaimerAccepted)
                                     GlassContainer(

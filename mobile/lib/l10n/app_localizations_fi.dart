@@ -484,6 +484,21 @@ class AppLocalizationsFi extends AppLocalizations {
   String get walletDetailTxError => 'Tapahtumia ei voitu ladata';
 
   @override
+  String get walletErrorSeedUnavailable =>
+      'Tämän lompakon seediä ei voi lukea tällä laitteella. Avaa holvi (jos pyydetään) tai tuo lompakko uudelleen 12/24 sanan varmuuskopiosta.';
+
+  @override
+  String get walletErrorSeedMismatch =>
+      'Tallennettu seed ei vastaa tämän lompakon osoitteita. Tuo lompakko uudelleen varmuuskopiosta.';
+
+  @override
+  String get walletErrorDerivation =>
+      'Tämän lompakon julkinen avain tai johdospolku ei ole kelvollinen. Tuo se uudelleen 12/24 sanan varmuuskopiosta.';
+
+  @override
+  String get walletErrorDetailsTitle => 'Tekniset tiedot';
+
+  @override
   String get walletDetailTxExport => 'Vie';
 
   @override
@@ -866,7 +881,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'Tämä tietosuojakäytäntö on väliaikainen, ja se korvataan lopullisella versiolla, joka julkaistaan virallisella verkkosivustolla, kun se on saatavilla.\n\n1) LAITTEELLA OLEVAT TIEDOT. Sovellus ei vaadi tiliä eikä tallenna henkilötietoja tekijän palvelimille. Salattu siemenlause (AES-256-GCM), asetukset ja suostumukset pysyvät VAIN laitteellasi.\n\n2) KOLMANSILLE OSAPUOLILLE TOIMINTAA VARTEN LÄHETETTÄVÄT TIEDOT. Saldon ja maksujen näyttämiseksi sovellus kysyy julkisia kolmansien osapuolten rajapintoja:\n• mempool.guide (lohkoketjuselain).\n• Jos mempool.guide ei ole saatavilla, sovellus voi kysyä kahta yhteisön ylläpitämää Esplora-yhteensopivaa peilipalvelinta (mempool.kilombino.com, mempool.maveth.ca). Tämän voi poistaa käytöstä asetuksissa.\n• Jos otat automaattisen hinnan käyttöön asetuksissa, sovellus lukee viimeisimmän XBT/USDC-kaupan pyynnöstä osoitteesta neoxa.exchange (NeoXEX). Jos valuuttasi ei ole USD, sovellus lukee myös USDT-kurssit osoitteesta api.coinbase.com. Molemmat voi poistaa käytöstä asetuksissa.\nJokaisessa pyynnössä lähetetään IP-osoitteesi ja kysytyn lompakon julkinen osoite. Yksityisiä avaimia ja siemenlausetta EI KOSKAAN lähetetä.\n\n3) EI SEURANTAA. Ei analytiikkaa, ei mainontaa, ei evästeitä sovelluksen sisällä.\n\n4) OIKEUDET (GDPR, 13-14 art.). Sinulla on oikeus saada pääsy tietoihin sekä oikeus oikaisuun, poistamiseen ja vastustamiseen kirjoittamalla rekisterinpitäjälle: $holder — $email. Koska emme säilytä henkilötietoja, nämä oikeudet ovat suurelta osin jo taattuja sillä, että tiedot pysyvät laitteellasi.';
+    return 'Tämä tietosuojakäytäntö on väliaikainen, ja se korvataan lopullisella versiolla, joka julkaistaan virallisella verkkosivustolla, kun se on saatavilla.\n\n1) LAITTEELLA OLEVAT TIEDOT. Sovellus ei vaadi tiliä eikä tallenna henkilötietoja tekijän palvelimille. Salattu siemenlause (AES-256-GCM), asetukset ja suostumukset pysyvät VAIN laitteellasi.\n\n2) KOLMANSILLE OSAPUOLILLE TOIMINTAA VARTEN LÄHETETTÄVÄT TIEDOT. Saldon ja maksujen näyttämiseksi sovellus kysyy julkisia kolmansien osapuolten rajapintoja:\n• mempool.guide (lohkoketjuselain).\n• Jos mempool.guide ei ole saatavilla, sovellus voi kysyä kahta yhteisön ylläpitämää Esplora-yhteensopivaa peilipalvelinta (mempool.kilombino.com, mempool.maveth.ca). Tämän voi poistaa käytöstä asetuksissa.\n• Jos otat automaattisen hinnan käyttöön asetuksissa, sovellus lukee XBT/USDT-hinnan pyynnöstä osoitteesta api.nonkyc.io (NonKYC). Jos valuuttasi ei ole USD, sovellus lukee myös USDT-kurssit osoitteesta api.coinbase.com. Molemmat voi poistaa käytöstä asetuksissa.\nJokaisessa pyynnössä lähetetään IP-osoitteesi ja kysytyn lompakon julkinen osoite. Yksityisiä avaimia ja siemenlausetta EI KOSKAAN lähetetä.\n\n3) EI SEURANTAA. Ei analytiikkaa, ei mainontaa, ei evästeitä sovelluksen sisällä.\n\n4) OIKEUDET (GDPR, 13-14 art.). Sinulla on oikeus saada pääsy tietoihin sekä oikeus oikaisuun, poistamiseen ja vastustamiseen kirjoittamalla rekisterinpitäjälle: $holder — $email. Koska emme säilytä henkilötietoja, nämä oikeudet ovat suurelta osin jo taattuja sillä, että tiedot pysyvät laitteellasi.';
   }
 
   @override
@@ -1613,6 +1628,19 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get lightningDepositWarning =>
       'Lähetä vain blake2b-verkossa. Väärässä verkossa lähetetyt varat menetetään.';
+
+  @override
+  String get lightningNodeChainMismatchTitle => 'Solmu toisessa ketjussa';
+
+  @override
+  String lightningNodeChainNetworkMismatch(Object network) {
+    return 'Solmu ilmoittaa verkon $network, ei blake2b-pääverkkoa: sen osoitteet kuuluvat toiseen ketjuun. Älä tallettaa tälle solmulle.';
+  }
+
+  @override
+  String lightningNodeChainHeightMismatch(Object node, Object wallet) {
+    return 'Solmu on lohkossa $node, lompakko lohkossa $wallet: eri ketju tai solmu ei ole synkronissa. Älä tallettaa ennen kuin ne ovat samassa linjassa.';
+  }
 
   @override
   String get lightningOnchainSendTitle => 'On-chain-lähetys';
@@ -2833,11 +2861,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get fiatPriceSetDesc =>
-      'Vastineen hinta: syötä se itse tai anna sovelluksen lukea se NeoXEX:stä.';
+      'Vastineen hinta: syötä se itse tai anna sovelluksen lukea se NonKYC:stä.';
 
   @override
   String get fiatPriceDialogBody =>
-      'Syötä 1 XBT:n hinta USD:nä. Voit halutessasi ottaa automaattisen hinnan käyttöön asetuksissa: sovellus lukee tällöin viimeisimmän XBT/USDC-kaupan pyynnöstä NeoXEX:stä (ja valitun valuutan USDT-kurssin). Näytetty arvo on viitteellinen, ei noteeraus.';
+      'Syötä 1 XBT:n hinta USD:nä. Voit halutessasi ottaa automaattisen hinnan käyttöön asetuksissa: sovellus lukee tällöin XBT/USDT-hinnan pyynnöstä NonKYC:stä (ja valitun valuutan USDT-kurssin). Näytetty arvo on viitteellinen, ei noteeraus.';
 
   @override
   String get fiatPriceFieldLabel => '1 XBT:n hinta';
@@ -2853,7 +2881,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get fiatPriceManualNote => 'oma hinta, ei markkinanoteeraus';
 
   @override
-  String get fiatPriceMarketNote => 'markkinahinta, viimeisin NeoXEX-kauppa';
+  String get fiatPriceMarketNote => 'markkinahinta, NonKYC-ticker';
 
   @override
   String get fiatPriceCurrency => 'Vastineen valuutta';
@@ -2866,17 +2894,17 @@ class AppLocalizationsFi extends AppLocalizations {
       'Valuuttakurssi ei saatavilla: yhdistä internetiin ja yritä uudelleen.';
 
   @override
-  String get fiatPriceAuto => 'Hae hinta NeoXEX:stä';
+  String get fiatPriceAuto => 'Hae hinta NonKYC:stä';
 
   @override
   String get fiatPriceAutoDesc =>
-      'Lukee viimeisimmän XBT/USDC-kaupan pyynnöstä. Ei pollausta, ei taustakyselyjä.';
+      'Lukee XBT/USDT-hinnan pyynnöstä. Ei pollausta, ei taustakyselyjä.';
 
   @override
-  String get fiatPriceAutoUpdated => 'Hinta päivitetty NeoXEX:stä';
+  String get fiatPriceAutoUpdated => 'Hinta päivitetty NonKYC:stä';
 
   @override
-  String get fiatPriceAutoFailed => 'NeoXEX ei vastaa: edellinen hinta säilyy.';
+  String get fiatPriceAutoFailed => 'NonKYC ei vastaa: edellinen hinta säilyy.';
 
   @override
   String get balanceChangeUnitHint =>

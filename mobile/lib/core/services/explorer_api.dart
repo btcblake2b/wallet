@@ -304,42 +304,51 @@ class ExplorerApi {
     await Future<void>.delayed(delay);
   }
 
-  /// Mappa un codice HTTP su un'ApiException con messaggio leggibile.
-  ApiException _mapHttpError(int statusCode) {
-    switch (statusCode) {
-      case 429:
-        return const ApiException(
-          'rate_limited',
-          'Rate limit superato (30 req/min)',
-          statusCode: 429,
-        );
-      case 503:
-        return const ApiException(
-          'node_unavailable',
-          'Nodo temporaneamente non disponibile',
-          statusCode: 503,
-        );
-      case 404:
-        return const ApiException(
-          'not_found',
-          'Risorsa non trovata',
-          statusCode: 404,
-        );
-      case 500:
-        return const ApiException(
-          'internal_error',
-          'Errore interno del servizio',
-          statusCode: 500,
-        );
-      default:
-        return ApiException(
-          'http_$statusCode',
-          'Errore HTTP $statusCode',
-          statusCode: statusCode,
-        );
-    }
-  }
+  ApiException _mapHttpError(int statusCode) =>
+      apiExceptionForStatus(statusCode);
 
   static Map<String, dynamic> _asMap(Object? value) =>
       value is Map<String, dynamic> ? value : const {};
+}
+
+/// Mappa un codice HTTP su un'[ApiException] con codice macchina stabile.
+///
+/// // PERCHÉ pubblica: anche i lettori che NON passano da [ExplorerApi]
+/// // (`BitcoinService.fetchUtxos`, `_getWithFailover`) devono lanciare un
+/// // errore TIPIZZATO — un `Exception('HTTP 429')` generico verrebbe mostrato
+/// // come "Impossibile caricare le transazioni" senza motivo, cioè proprio il
+/// // caso che l'utente non può diagnosticare.
+ApiException apiExceptionForStatus(int statusCode) {
+  switch (statusCode) {
+    case 429:
+      return const ApiException(
+        'rate_limited',
+        'Rate limit superato (30 req/min)',
+        statusCode: 429,
+      );
+    case 503:
+      return const ApiException(
+        'node_unavailable',
+        'Nodo temporaneamente non disponibile',
+        statusCode: 503,
+      );
+    case 404:
+      return const ApiException(
+        'not_found',
+        'Risorsa non trovata',
+        statusCode: 404,
+      );
+    case 500:
+      return const ApiException(
+        'internal_error',
+        'Errore interno del servizio',
+        statusCode: 500,
+      );
+    default:
+      return ApiException(
+        'http_$statusCode',
+        'Errore HTTP $statusCode',
+        statusCode: statusCode,
+      );
+  }
 }

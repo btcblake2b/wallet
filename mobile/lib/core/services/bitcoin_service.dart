@@ -1461,14 +1461,62 @@ class BitcoinService {
       // assente (fallback onesto: _fetchTipHeight ritorna null su errore).
       final tip = tipHeight ?? await _fetchTipHeight();
 
-      final response = await _getWithFailover(
-        'address/$address/utxo',
-        timeout: const Duration(seconds: 10),
-      );
-      if (response.statusCode != 200) {
-        throw Exception('Errore fetch UTXO: HTTP ${response.statusCode}');
+      final http.Response response;
+      try {
+        response = await _getWithFailover(
+          'address/$address/utxo',
+          timeout: const Duration(seconds: 10),
+        );
+      } on ApiException catch (e) {
+        // PERCHÉ l'indirizzo nel messaggio: un wallet si scansiona su 40+
+        // indirizzi e senza sapere QUALE ha fallito l'errore non si può
+        // riprodurre (basta una `curl` su quell'indirizzo). Il messaggio
+        // finisce nel blocco "Dettagli tecnici", non è testo per l'utente.
+        throw ApiException(
+          e.code,
+          '${e.message} (address $address)',
+          statusCode: e.statusCode,
+        );
+      } on Exception catch (e) {
+        // PERCHÉ tipizzato: timeout/rete non sono un `Exception` generico —
+        // così la UI mostra "Richiesta scaduta"/"Rete non disponibile" e il
+        // dettaglio dice su quale indirizzo è successo.
+        final isTimeout = e is TimeoutException;
+        throw ApiException(
+          isTimeout ? 'timeout' : 'network',
+          '${isTimeout ? 'Timeout della richiesta' : 'Rete non disponibile'} '
+          '(address $address)',
+        );
       }
-      final list = jsonDecode(response.body) as List<dynamic>;
+      if (response.statusCode != 200) {
+        // PERCHÉ tipizzato: un Exception generico non ha un codice macchina,
+        // quindi la UI non può mostrare il motivo (rate limit / servizio giù /
+        // rete) e resta solo "Impossibile caricare le transazioni".
+        final error = apiExceptionForStatus(response.statusCode);
+        throw ApiException(
+          error.code,
+          '${error.message} (address $address)',
+          statusCode: error.statusCode,
+        );
+      }
+      final List<dynamic> list;
+      try {
+        final decoded = jsonDecode(response.body);
+        if (decoded is! List<dynamic>) {
+          throw ApiException(
+            'bad_response',
+            'Risposta non valida dal servizio (lista UTXO attesa, '
+                'address $address)',
+          );
+        }
+        list = decoded;
+      } on FormatException {
+        throw ApiException(
+          'bad_response',
+          'Risposta non valida dal servizio (JSON malformato, '
+              'address $address)',
+        );
+      }
 
       // Parallelizza le richieste per i dettagli delle tx
       final futures = <Future<UtxoInfo>>[];

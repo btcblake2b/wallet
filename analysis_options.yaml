@@ -1,0 +1,12 @@
+# PERCHÉ esiste: `scripts/dod-fixtures/` contiene fixture VOLUTAMENTE non
+# compilabili — riproducono i falsi positivi del gate DoD (per esempio una prosa
+# che nomina la seed e che il gate leggeva come segreto). Il gate lavora sul
+# TESTO del diff, non compila quei file, quindi l'analizzatore Dart deve
+# ignorarli: senza questa esclusione il progetto mostra errori che non sono
+# errori a ogni apertura, e i veri errori annegano.
+#
+# SOLO `analyzer.exclude`: nessuna regola di lint aggiunta qui. Le regole di
+# progetto vivono in `mobile/analysis_options.yaml` e `bridge/analysis_options.yaml`.
+analyzer:
+  exclude:
+    - scripts/dod-fixtures/**

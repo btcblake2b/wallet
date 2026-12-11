@@ -133,6 +133,13 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
   /// Errore del caricamento iniziale (solo quando non c'è ancora snapshot).
   String? _error;
 
+  /// Dettaglio tecnico dell'ultimo errore (blocco "Dettagli tecnici").
+  /// // PERCHÉ: la causa resta visibile anche quando non è una condizione
+  /// // mappata (payload inatteso, derivazione, storage) — senza questo,
+  /// // "Impossibile caricare le transazioni" era indistinguibile da un
+  /// // guasto di rete.
+  String? _errorDetails;
+
   // ── Coin control (S7) ──
   // PERCHÉ: selezione come Set di chiavi '$txid:$vout' — identifica un UTXO
   // univoco anche dopo un refresh (stesso txid/vout = stesso output).
@@ -264,6 +271,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
         if (_snapshot == null) {
           _isLoading = true;
           _error = null;
+          _errorDetails = null;
         } else {
           _refreshing = true;
         }
@@ -315,10 +323,14 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
         _isLoading = false;
         _refreshing = false;
         _error = null;
+        _errorDetails = null;
       });
     } catch (e) {
       if (!mounted) return;
-      if (kDebugMode) debugPrint('WalletDetail refresh error: $e');
+      // PERCHÉ senza guardia kDebugMode: la causa va vista anche nella build
+      // release (adb logcat), altrimenti un errore su un singolo wallet è
+      // diagnosticabile solo chiedendo all'utente uno screenshot.
+      debugPrint('WalletDetail refresh error: $e');
       setState(() {
         _isLoading = false;
         _refreshing = false;
@@ -330,6 +342,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
           final loc = AppLocalizations.of(context);
           _error =
               apiErrorReason(loc, apiErrorCode(e)) ?? loc.walletDetailTxError;
+          _errorDetails = apiErrorDetails(e);
         }
       });
     }
@@ -1495,6 +1508,15 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
               // PERCHÉ: errore con retry visibile solo se NON c'è ancora alcuno
               // snapshot (primo avvio fallito) — mai schermo vuoto.
               error: _snapshot == null ? _error : null,
+              // PERCHÉ: `_error` contiene il motivo SOLO se è distinto dal
+              // titolo di default; altrimenti la sezione mostrerebbe due volte
+              // lo stesso testo.
+              errorReason: _snapshot == null &&
+                      _error != null &&
+                      _error != loc.walletDetailTxError
+                  ? _error
+                  : null,
+              errorDetails: _snapshot == null ? _errorDetails : null,
               onRetry: () => _refresh(),
               isBumpable: _canBumpTx,
               onBumpFee: _onBumpFee,

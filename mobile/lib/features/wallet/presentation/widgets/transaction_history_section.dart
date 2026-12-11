@@ -18,6 +18,8 @@ class TransactionHistorySection extends StatefulWidget {
     required this.transactions,
     required this.isLoading,
     this.error,
+    this.errorReason,
+    this.errorDetails,
     this.onRetry,
     this.isBumpable,
     this.onBumpFee,
@@ -29,6 +31,18 @@ class TransactionHistorySection extends StatefulWidget {
   final List<TransactionRecord> transactions;
   final bool isLoading;
   final String? error;
+
+  /// Causa già localizzata (rate limit / servizio giù / rete / seed non
+  /// leggibile…). // PERCHÉ separata da [error]: `error` resta il flag di
+  /// stato, il motivo è testo pronto da mostrare sotto il titolo.
+  final String? errorReason;
+
+  /// Dettaglio tecnico dell'eccezione, mostrato in un blocco collassabile.
+  /// // PERCHÉ: senza di esso, un errore non mappato (payload inatteso,
+  /// derivazione, storage) è indistinguibile da un guasto di rete e non
+  /// diagnosticabile da remoto.
+  final String? errorDetails;
+
   final VoidCallback? onRetry;
 
   /// True se la tx è "bumpabile" (RBF, S8/C): pending outgoing nostra con
@@ -64,6 +78,9 @@ class _TransactionHistorySectionState extends State<TransactionHistorySection> {
   // Chiuso di default: con molti elementi il dettaglio resta compatto e
   // l'utente espande lo storico solo quando gli serve.
   bool _expanded = false;
+
+  /// True = blocco "Dettagli tecnici" dell'errore aperto (default chiuso).
+  bool _showErrorDetails = false;
 
   static String _formatBtc(int sats) =>
       '${(sats / 100000000).toStringAsFixed(8)} BTC';
@@ -164,6 +181,45 @@ class _TransactionHistorySectionState extends State<TransactionHistorySection> {
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
           ),
+          // PERCHÉ: il motivo va mostrato QUI, non solo nella card del saldo:
+          // prima questa sezione mostrava solo il titolo e la causa restava
+          // invisibile (l'utente vedeva "impossibile caricare le transazioni"
+          // senza sapere se era rete, rate limit o seed illeggibile).
+          if (widget.errorReason != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              widget.errorReason!,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+          if (widget.errorDetails != null &&
+              widget.errorDetails!.trim().isNotEmpty) ...[
+            // PERCHÉ un TextButton e non ExpansionTile: la sezione vive dentro
+            // una GlassContainer (DecoratedBox con sfondo) e ListTile/Expansion
+            // Tile lì dentro fanno scattare l'assert di Flutter sulle ink
+            // splashes invisibili in debug.
+            TextButton(
+              onPressed: () =>
+                  setState(() => _showErrorDetails = !_showErrorDetails),
+              child: Text(
+                loc.walletErrorDetailsTitle,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            if (_showErrorDetails)
+              SelectableText(
+                widget.errorDetails!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontFamily: 'monospace',
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
           const SizedBox(height: 8),
           TextButton.icon(
             onPressed: widget.onRetry,

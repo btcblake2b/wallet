@@ -264,7 +264,7 @@ void main() {
       expect(find.text('Explorer'), findsOneWidget);
     });
 
-    testWidgets('toggle prezzo automatico NeoXEX: presente e attivabile',
+    testWidgets('toggle prezzo automatico NonKYC: presente e attivabile',
         (tester) async {
       // PERCHÉ: la preferenza è di processo → ogni test parte dal default OFF.
       FiatPrice.resetForTest();
@@ -299,7 +299,7 @@ void main() {
 
       final switchFinder = find.widgetWithText(
         SwitchListTile,
-        'Fetch the price from NeoXEX',
+        'Fetch the price from NonKYC',
       );
       expect(tester.widget<SwitchListTile>(switchFinder).value, isFalse);
 

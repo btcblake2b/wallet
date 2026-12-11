@@ -400,6 +400,39 @@ void main() {
       );
     });
 
+    test(
+        'fetchUtxos: HTTP 429 → ApiException tipizzata (il motivo arriva '
+        'alla UI)', () async {
+      // PERCHÉ: prima era un Exception('Errore fetch UTXO: HTTP 429) senza
+      // codice → la UI mostrava solo "Impossibile caricare le transazioni",
+      // senza dire che bastava aspettare un minuto.
+      final mock = MockClient((_) async => http.Response('rate', 429));
+      final service = BitcoinService(client: mock);
+
+      await expectLater(
+        () => service.fetchUtxos('bc1qtest'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'rate_limited')
+              .having((e) => e.isRateLimited, 'isRateLimited', isTrue)
+              // L'indirizzo nel messaggio serve a riprodurre il guasto.
+              .having((e) => e.message, 'message', contains('bc1qtest')),
+        ),
+      );
+    });
+
+    test('fetchUtxos: body non-lista → ApiException bad_response', () async {
+      final mock = MockClient((_) async => http.Response('{"error":1}', 200));
+      final service = BitcoinService(client: mock);
+
+      await expectLater(
+        () => service.fetchUtxos('bc1qtest', tipHeight: 100),
+        throwsA(
+          isA<ApiException>().having((e) => e.code, 'code', 'bad_response'),
+        ),
+      );
+    });
+
     test('broadcastTransaction returns txid on success', () async {
       final mock = MockClient((request) async {
         expect(request.method, 'POST');

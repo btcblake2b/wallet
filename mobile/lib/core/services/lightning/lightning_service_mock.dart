@@ -47,6 +47,8 @@ class LightningServiceMock implements LightningService {
     this.onchainFeesOverride,
     this.onchainBalanceOverrideMsat,
     this.versionOverride,
+    this.networkOverride,
+    this.blockHeightOverride,
   }) {
     // PERCHÉ: canali e movimenti sono generati — i test delle liste lunghe
     // (e della paginazione) non devono dipendere da fixture duplicate a mano.
@@ -109,6 +111,16 @@ class LightningServiceMock implements LightningService {
   /// Metodi dichiarati dal nodo finto (`get_info.methods`).
   /// null = nodo legacy senza elenco → la UI assume supporto (retrocompat).
   final List<String>? supportedMethods;
+
+  /// Se valorizzato, sostituisce la rete riportata da `getInfo` (test).
+  ///
+  /// // PERCHÉ: il controllo di chain confronta la rete dichiarata dal nodo —
+  /// // senza poterla scegliere il caso "nodo su un'altra rete" resterebbe
+  /// // scoperto (il mock dichiara sempre `bitcoin`).
+  String? networkOverride;
+
+  /// Se valorizzato, sostituisce l'altezza riportata da `getInfo` (test).
+  int? blockHeightOverride;
 
   LightningConnection? _connection;
   LightningConnectionState _state = LightningConnectionState.disconnected;
@@ -317,7 +329,7 @@ class LightningServiceMock implements LightningService {
     await Future<void>.delayed(latency);
     return LightningNodeInfo(
       alias: 'mock-dln-node',
-      network: 'bitcoin',
+      network: networkOverride ?? 'bitcoin',
       methods: supportedMethods,
       // PERCHÉ (I3): la dashboard "Gestione nodo" legge identità e contatori
       // dalla stessa chiamata — il mock deve esporli come il bridge reale.
@@ -325,7 +337,7 @@ class LightningServiceMock implements LightningService {
           '02043a9147488f237fc446daf17fca2a9fb0b4cf7ae7c952427aef8f20d97b0436',
       color: '0203a0',
       version: versionOverride ?? 'v26.06.7-blake2b.2',
-      blockHeight: 971913,
+      blockHeight: blockHeightOverride ?? 971913,
       numPeers: _peers.length,
       // I4a: contatori "significativi" come nel bridge nuovo.
       numPeersConnected: _peers.where((p) => p.connected).length,

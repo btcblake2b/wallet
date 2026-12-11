@@ -471,6 +471,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get walletDetailTxError => '无法加载交易';
 
   @override
+  String get walletErrorSeedUnavailable =>
+      '无法在此设备上读取该钱包的助记词（seed）。请解锁保险库（如提示）或用 12/24 个单词的备份重新导入钱包。';
+
+  @override
+  String get walletErrorSeedMismatch => '保存的助记词与该钱包的地址不匹配。请用备份重新导入钱包。';
+
+  @override
+  String get walletErrorDerivation => '该钱包的公钥或派生路径无效。请用 12/24 个单词的备份重新导入。';
+
+  @override
+  String get walletErrorDetailsTitle => '技术详情';
+
+  @override
   String get walletDetailTxExport => '导出';
 
   @override
@@ -836,7 +849,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return '本隐私政策为临时版本，官网正式版本发布后将被其取代。\n\n1) 设备上的数据。本应用不要求注册账户，也不会将个人数据保存在作者的服务器上。加密的助记词（AES-256-GCM）、偏好设置和同意记录仅保存在您的设备上。\n\n2) 为正常运行而发送给第三方的数据。为显示余额和手续费，本应用会查询第三方公共 API：\n• mempool.guide（区块链浏览器）。\n• 如果 mempool.guide 不可用，本应用可能会查询两个社区维护的 Esplora 兼容镜像（mempool.kilombino.com、mempool.maveth.ca）。此选项可在设置中关闭。\n• 如果您在设置中启用自动价格，本应用将按需从 neoxa.exchange（NeoXEX）读取最新的 XBT/USDC 交易。如果计价货币不是 USD，本应用还会从 api.coinbase.com 读取 USDT 汇率。两项均可在设置中关闭。\n每次请求都会传输您的 IP 地址以及所查询钱包的公开地址。私钥和助记词绝不会被传输。\n\n3) 无追踪器。应用内不含任何分析、广告或 Cookie。\n\n4) 权利（GDPR 第 13-14 条）。您有权通过写信给数据控制者行使访问、更正、删除和反对的权利：$holder — $email。由于我们不存储个人数据，这些权利在很大程度上已经通过数据仅保存在您设备上这一事实得到保障。';
+    return '本隐私政策为临时版本，官网正式版本发布后将被其取代。\n\n1) 设备上的数据。本应用不要求注册账户，也不会将个人数据保存在作者的服务器上。加密的助记词（AES-256-GCM）、偏好设置和同意记录仅保存在您的设备上。\n\n2) 为正常运行而发送给第三方的数据。为显示余额和手续费，本应用会查询第三方公共 API：\n• mempool.guide（区块链浏览器）。\n• 如果 mempool.guide 不可用，本应用可能会查询两个社区维护的 Esplora 兼容镜像（mempool.kilombino.com、mempool.maveth.ca）。此选项可在设置中关闭。\n• 如果您在设置中启用自动价格，本应用将按需从 api.nonkyc.io（NonKYC）读取 XBT/USDT 价格。如果计价货币不是 USD，本应用还会从 api.coinbase.com 读取 USDT 汇率。两项均可在设置中关闭。\n每次请求都会传输您的 IP 地址以及所查询钱包的公开地址。私钥和助记词绝不会被传输。\n\n3) 无追踪器。应用内不含任何分析、广告或 Cookie。\n\n4) 权利（GDPR 第 13-14 条）。您有权通过写信给数据控制者行使访问、更正、删除和反对的权利：$holder — $email。由于我们不存储个人数据，这些权利在很大程度上已经通过数据仅保存在您设备上这一事实得到保障。';
   }
 
   @override
@@ -1549,6 +1562,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lightningDepositWarning => '仅限 blake2b 网络。发送到错误网络的资金将丢失。';
+
+  @override
+  String get lightningNodeChainMismatchTitle => '节点位于另一条链';
+
+  @override
+  String lightningNodeChainNetworkMismatch(Object network) {
+    return '节点声明的网络为 $network，不是 blake2b 主网：其地址属于另一条链。请勿向此节点充值。';
+  }
+
+  @override
+  String lightningNodeChainHeightMismatch(Object node, Object wallet) {
+    return '节点位于区块 $node，钱包位于 $wallet：链不同或节点未同步。在对齐之前请勿充值。';
+  }
 
   @override
   String get lightningOnchainSendTitle => '链上转账';
@@ -2722,11 +2748,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fiatPriceSet => '设置 XBT 价格';
 
   @override
-  String get fiatPriceSetDesc => '用于折算的价格：可自行输入，或让应用从 NeoXEX 读取。';
+  String get fiatPriceSetDesc => '用于折算的价格：可自行输入，或让应用从 NonKYC 读取。';
 
   @override
   String get fiatPriceDialogBody =>
-      '请输入 1 XBT 的美元价格。如果你愿意，可在设置中开启自动价格：应用将按需从 NeoXEX 读取最新的 XBT/USDC 交易（以及所选货币的 USDT 汇率）。显示的数值仅供参考，不是报价。';
+      '请输入 1 XBT 的美元价格。如果你愿意，可在设置中开启自动价格：应用将按需从 NonKYC 读取 XBT/USDT 价格（以及所选货币的 USDT 汇率）。显示的数值仅供参考，不是报价。';
 
   @override
   String get fiatPriceFieldLabel => '1 XBT 的价格';
@@ -2741,7 +2767,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fiatPriceManualNote => '你的价格，不是市场报价';
 
   @override
-  String get fiatPriceMarketNote => '市场价格，NeoXEX 最新成交';
+  String get fiatPriceMarketNote => '市场价格，NonKYC 行情';
 
   @override
   String get fiatPriceCurrency => '计价货币';
@@ -2753,16 +2779,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fiatPriceFxFailed => '汇率不可用：请连接互联网后重试。';
 
   @override
-  String get fiatPriceAuto => '从 NeoXEX 获取价格';
+  String get fiatPriceAuto => '从 NonKYC 获取价格';
 
   @override
-  String get fiatPriceAutoDesc => '按需读取最新的 XBT/USDC 交易。无轮询，无后台请求。';
+  String get fiatPriceAutoDesc => '按需读取 XBT/USDT 价格。无轮询，无后台请求。';
 
   @override
-  String get fiatPriceAutoUpdated => '价格已从 NeoXEX 更新';
+  String get fiatPriceAutoUpdated => '价格已从 NonKYC 更新';
 
   @override
-  String get fiatPriceAutoFailed => '无法连接 NeoXEX：保留之前的价格。';
+  String get fiatPriceAutoFailed => '无法连接 NonKYC：保留之前的价格。';
 
   @override
   String get balanceChangeUnitHint => '轻触可在 XBT、sats 和美元之间切换余额显示';

@@ -82,7 +82,7 @@ void main() {
       );
     });
 
-    test('gli host https della CSP coincidono con gli Esplora + NeoXEX', () {
+    test('gli host https della CSP coincidono con gli Esplora + NonKYC', () {
       final connectSrc = _cspDirectives()['connect-src'] ?? const <String>[];
       final cspHosts =
           connectSrc.where((value) => value.startsWith('https://')).toSet();
@@ -90,10 +90,10 @@ void main() {
       final appHosts = <String>{
         for (final url in BitcoinNetworkConfig.explorerApiBaseUrls)
           _origin(url),
-        // PERCHÉ (29/10): il prezzo automatico NeoXEX è on-demand e parte
+        // PERCHÉ (11/12): il prezzo automatico NonKYC è on-demand e parte
         // SOLO se l'utente attiva il toggle nelle Impostazioni. L'host deve
         // stare in `connect-src` altrimenti il browser blocca il fetch.
-        _origin(FiatPrice.neoxexTradesEndpoint),
+        _origin(FiatPrice.nonkycTickerEndpoint),
         // PERCHÉ (29/10): il cambio USDT→valuta per il controvalore in EUR
         // (& co.) è letto da Coinbase solo quando serve.
         _origin(FxRates.endpoint),
@@ -104,7 +104,7 @@ void main() {
         appHosts,
         reason: 'ALLINEARE: ogni host di '
             'BitcoinNetworkConfig.explorerApiBaseUrls e di '
-            'FiatPrice.neoxexTradesEndpoint deve stare in `connect-src` '
+            'FiatPrice.nonkycTickerEndpoint deve stare in `connect-src` '
             '(altrimenti failover/prezzo automatico sono bloccati dal '
             'browser) e nessun host estraneo deve restare nella CSP.',
       );

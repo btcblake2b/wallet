@@ -149,7 +149,7 @@ void main() {
     });
   });
 
-  group('refreshFromNeoxex', () {
+  group('refreshFromNonkyc', () {
     late MockSecureStorage storage;
     late FiatPrice sut;
 
@@ -168,30 +168,26 @@ void main() {
     FiatPrice sutWith(MockClient mock) =>
         FiatPrice(storage: storage, client: mock);
 
-    test('parsa l\'ultimo trade e aggiorna il prezzo in centesimi', () async {
+    test('parsa il ticker XBT/USDT e aggiorna il prezzo in centesimi', () async {
       final mock = MockClient((request) async {
-        expect(request.url.toString(), FiatPrice.neoxexTradesEndpoint);
+        expect(request.url.toString(), FiatPrice.nonkycTickerEndpoint);
         return http.Response(
           jsonEncode({
-            'success': true,
-            'pair': 'BTCB2_USDC',
-            'trades': [
-              {
-                'trade_id': 'TRD-X',
-                'side': 'sell',
-                'quantity': 0.02,
-                'price': 272.96083251,
-                'total': 5.46,
-                'executed_at': '2026-10-29T07:14:55.047Z',
-              },
-            ],
+            'ticker_id': 'XBT_USDT',
+            'base_currency': 'XBT',
+            'target_currency': 'USDT',
+            'last_price': '272.96083251',
+            'base_volume': '5187.6543',
+            'target_volume': '703096.9973',
+            'bid': '272.90',
+            'ask': '273.10',
           }),
           200,
         );
       });
       sut = sutWith(mock);
 
-      final ok = await sut.refreshFromNeoxex();
+      final ok = await sut.refreshFromNonkyc();
 
       expect(ok, isTrue);
       // 272.96083251 * 100 = 27296.083251 → troncato a 27296 centesimi.
@@ -199,12 +195,43 @@ void main() {
       expect(sut.enabled, isFalse); // serve comunque il toggle "mostra"
     });
 
+    test('accetta last_price numerico (API tollerante al tipo)', () async {
+      final mock = MockClient(
+        (_) async => http.Response(
+          jsonEncode({'ticker_id': 'XBT_USDT', 'last_price': 131.52}),
+          200,
+        ),
+      );
+      sut = sutWith(mock);
+
+      final ok = await sut.refreshFromNonkyc();
+
+      expect(ok, isTrue);
+      expect(sut.usdCentsPerXbt, 13152);
+    });
+
+    test('ticker di un\'altra coppia → false e prezzo invariato', () async {
+      final mock = MockClient(
+        (_) async => http.Response(
+          jsonEncode({'ticker_id': 'XBT_BTC', 'last_price': '0.0012'}),
+          200,
+        ),
+      );
+      sut = sutWith(mock);
+      await sut.setUsdCentsPerXbt(30000);
+
+      final ok = await sut.refreshFromNonkyc();
+
+      expect(ok, isFalse);
+      expect(sut.usdCentsPerXbt, 30000);
+    });
+
     test('risposta non 200 → false e prezzo invariato', () async {
       final mock = MockClient((_) async => http.Response('err', 503));
       sut = sutWith(mock);
       await sut.setUsdCentsPerXbt(30000);
 
-      final ok = await sut.refreshFromNeoxex();
+      final ok = await sut.refreshFromNonkyc();
 
       expect(ok, isFalse);
       expect(sut.usdCentsPerXbt, 30000);
@@ -217,7 +244,7 @@ void main() {
       sut = sutWith(mock);
       await sut.setUsdCentsPerXbt(30000);
 
-      final ok = await sut.refreshFromNeoxex();
+      final ok = await sut.refreshFromNonkyc();
 
       expect(ok, isFalse);
       expect(sut.usdCentsPerXbt, 30000);
@@ -228,7 +255,7 @@ void main() {
       sut = sutWith(mock);
       await sut.setUsdCentsPerXbt(30000);
 
-      final ok = await sut.refreshFromNeoxex();
+      final ok = await sut.refreshFromNonkyc();
 
       expect(ok, isFalse);
       expect(sut.usdCentsPerXbt, 30000);

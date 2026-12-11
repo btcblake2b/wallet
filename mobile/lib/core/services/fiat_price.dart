@@ -12,16 +12,15 @@ import 'fx_rates.dart';
 ///
 /// // PERCHÉ (leva 5, 27/10): le persone non usano ciò di cui non vedono il
 /// // valore. Il vecchio layer CoinGecko è stato rimosso il 07/09 perché il
-/// // prezzo BTC è **sbagliato** per questa rete (nessun mercato), e oggi le
-/// // piazze XBT (NonKYC, SafeTrade) NON espongono un'API pubblica
-/// // raggiungibile: sondate il 27/10 — 404 su NonKYC, 403/WAF su SafeTrade.
-/// // Un wallet non deve né grattare HTML né fingere un prezzo di mercato.
+/// // prezzo BTC è **sbagliato** per questa rete (nessun mercato). Un wallet
+/// // non deve né grattare HTML né fingere un prezzo di mercato.
 /// //
 /// // Quindi: prezzo **impostato dall'utente** (quello che vede sulla piazza
-/// // che usa) OPPURE letto on-demand da NeoXEX (l'unica piazza XBT con API
-/// // pubblica, verificata il 29/10: `neoxa.exchange/api/exchange/trades`).
-/// // Zero telemetria, nessun polling: la lettura avviene SOLO quando l'utente
-/// // la chiede (toggle "prezzo automatico" nelle Impostazioni).
+/// // che usa) OPPURE letto on-demand da NonKYC (API v2 pubblica, verificata
+/// // l'11/12: `api.nonkyc.io/api/v2/ticker/XBT_USDT`). NeoXEX è stato
+/// // rimosso perché la piazza ha chiuso. Zero telemetria, nessun polling: la
+/// // lettura avviene SOLO quando l'utente la chiede (toggle "prezzo
+/// // automatico" nelle Impostazioni).
 ///
 /// // PERCHÉ tutto in CENTESIMI interi: il denaro non si calcola in virgola
 /// // mobile. `centsFor` fa una sola moltiplicazione intera e arrotonda per
@@ -67,13 +66,13 @@ class FiatPrice extends ChangeNotifier {
   /// Satoshi in 1 XBT.
   static const int satsPerXbt = 100000000;
 
-  /// Endpoint pubblico NeoXEX: ultimo trade XBT/USDC (la piazza identifica
-  /// Bitcoin BLAKE2b col token `BTCB2`). Verificato il 29/10/2026.
-  static const String neoxexTradesEndpoint =
-      'https://neoxa.exchange/api/exchange/trades/BTCB2_USDC?limit=1';
+  /// Endpoint pubblico NonKYC: ticker XBT/USDT (la piazza identifica Bitcoin
+  /// BLAKE2b col ticker `XBT`). Verificato l'11/12/2026.
+  static const String nonkycTickerEndpoint =
+      'https://api.nonkyc.io/api/v2/ticker/XBT_USDT';
 
-  /// Timeout della richiesta al prezzo NeoXEX.
-  static const Duration neoxexTimeout = Duration(seconds: 10);
+  /// Timeout della richiesta al prezzo NonKYC.
+  static const Duration nonkycTimeout = Duration(seconds: 10);
 
   bool _enabled = false;
   int? _usdCentsPerXbt;
@@ -93,7 +92,7 @@ class FiatPrice extends ChangeNotifier {
   double? get usdPerXbt =>
       _usdCentsPerXbt == null ? null : _usdCentsPerXbt! / 100.0;
 
-  /// True = il prezzo viene letto da NeoXEX (on-demand) invece che digitato.
+  /// True = il prezzo viene letto da NonKYC (on-demand) invece che digitato.
   bool get auto => _auto;
 
   /// Valuta in cui si mostra il controvalore.
@@ -178,7 +177,7 @@ class FiatPrice extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Attiva/disattiva la lettura automatica del prezzo da NeoXEX.
+  /// Attiva/disattiva la lettura automatica del prezzo da NonKYC.
   ///
   /// // PERCHÉ: l'auto NON accende il controvalore da sola — serve comunque
   /// // il toggle "mostra controvalore". Se non c'è ancora un prezzo, il primo
@@ -211,7 +210,7 @@ class FiatPrice extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Legge l'ultimo trade XBT/USDC da NeoXEX e aggiorna il prezzo.
+  /// Legge il ticker XBT/USDT da NonKYC e aggiorna il prezzo.
   ///
   /// Ritorna `true` se il prezzo è stato aggiornato. Non lancia mai: un
   /// errore di rete lascia il prezzo precedente (mai un numero inventato).
@@ -219,32 +218,30 @@ class FiatPrice extends ChangeNotifier {
   /// // PERCHÉ on-demand e non polling: il controvalore è indicativo e la
   /// // privacy policy dichiara ogni host contattato — una richiesta a ogni
   /// // apertura della card sarebbe telemetria non richiesta.
-  Future<bool> refreshFromNeoxex() async {
+  Future<bool> refreshFromNonkyc() async {
     try {
       final response = await _client
-          .get(Uri.parse(neoxexTradesEndpoint))
-          .timeout(neoxexTimeout);
+          .get(Uri.parse(nonkycTickerEndpoint))
+          .timeout(nonkycTimeout);
       if (response.statusCode != 200) return false;
       final data = jsonDecode(response.body);
       if (data is! Map<String, dynamic>) return false;
-      if (data['success'] != true || data['pair'] != 'BTCB2_USDC') {
-        return false;
-      }
-      final trades = data['trades'];
-      if (trades is! List || trades.isEmpty) return false;
-      final trade = trades.first;
-      if (trade is! Map<String, dynamic>) return false;
-      final price = trade['price'];
-      if (price is! num || price <= 0) return false;
-      // PERCHÉ: il prezzo arriva con 8+ decimali (es. 272.96083251); il
-      // controvalore vive in centesimi interi → si tronca, mai si arrotonda
-      // (un controvalore gonfiato sarebbe peggio di uno approssimato).
+      if (data['ticker_id'] != 'XBT_USDT') return false;
+      // PERCHÉ `num.tryParse`: NonKYC espone `last_price` come stringa
+      // ("131.52"); accettare anche un numero rende il parser robusto se
+      // l'API cambia tipo.
+      final raw = data['last_price'];
+      final price = raw is num ? raw : num.tryParse('$raw');
+      if (price == null || price <= 0) return false;
+      // PERCHÉ: il prezzo può avere più decimali; il controvalore vive in
+      // centesimi interi → si tronca, mai si arrotonda (un controvalore
+      // gonfiato sarebbe peggio di uno approssimato).
       final cents = (price * 100).floor();
       if (cents <= 0) return false;
       await setUsdCentsPerXbt(cents);
       return true;
     } catch (e) {
-      debugPrint('[LoopEngineer] FiatPrice.refreshFromNeoxex error: $e');
+      debugPrint('[LoopEngineer] FiatPrice.refreshFromNonkyc error: $e');
       return false;
     }
   }

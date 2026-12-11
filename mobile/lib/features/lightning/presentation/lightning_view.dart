@@ -10,6 +10,7 @@ import '../../../core/models/lightning_node_info.dart';
 import '../../../core/services/lightning/lightning_connection_store.dart';
 import '../../../core/services/lightning/lightning_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/node_chain_check.dart';
 import '../../../core/widgets/glass_container.dart';
 import '../../../core/widgets/info_dot.dart';
 import '../../../l10n/app_localizations.dart';
@@ -35,11 +36,18 @@ class LightningView extends StatefulWidget {
     required this.lightningService,
     required this.connectionStore,
     this.onOpenSwap,
+    this.tipHeightProvider,
     this.hideNodeConnect = kIsWeb,
   });
 
   final LightningService lightningService;
   final LightningConnectionStore connectionStore;
+
+  /// Altezza del tip della NOSTRA chain (explorer), per il controllo di chain.
+  ///
+  /// // PERCHÉ: la view non conosce `bitcoinService` (dependency injection
+  /// esplicita) — la Home passa `fetchTipHeight`. Null = controllo saltato.
+  final Future<int?> Function()? tipHeightProvider;
 
   /// True = nasconde il pulsante "Connetti nodo".
   ///
@@ -69,6 +77,8 @@ class _LightningViewState extends State<LightningView> {
   List<LightningChannel> _channels = const [];
   bool _loading = false;
   LightningException? _error;
+  NodeChainVerdict _chainVerdict = NodeChainVerdict.unknown;
+  int? _localTipHeight;
   StreamSubscription<LightningConnectionState>? _stateSub;
   StreamSubscription<void>? _notifSub;
 
@@ -179,12 +189,40 @@ class _LightningViewState extends State<LightningView> {
         // I4a: i canali chiusi sono storia (Movimenti), non "canali".
         _channels = openOnly(channels);
       });
+      // PERCHÉ: il controllo di chain è una lettura in più — parte dopo che il
+      // dashboard è già a schermo e non può far fallire il refresh.
+      unawaited(_checkNodeChain(info));
     } on LightningException catch (e) {
       if (!mounted) return;
       setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Confronta l'altezza del nodo con il tip della nostra chain.
+  ///
+  /// // PERCHÉ best-effort: se il provider è lento o fallisce l'esito resta
+  /// `unknown` — un allarme di chain non si basa su un dato che non abbiamo.
+  Future<void> _checkNodeChain(LightningNodeInfo info) async {
+    final provider = widget.tipHeightProvider;
+    if (provider == null) return;
+    int? tip;
+    try {
+      tip = await provider();
+    } catch (e) {
+      debugPrint('[LoopEngineer] Lightning chain check: tip non letto ($e)');
+      tip = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _localTipHeight = tip;
+      _chainVerdict = evaluateNodeChain(
+        network: info.network,
+        nodeHeight: info.blockHeight,
+        localTip: tip,
+      );
+    });
   }
 
   Future<void> _connectFlow() async {
@@ -208,6 +246,10 @@ class _LightningViewState extends State<LightningView> {
       _info = null;
       _channels = const [];
       _error = null;
+      // PERCHÉ: l'esito del controllo vale per QUEL nodo — al disconnect non
+      // deve sopravvivere al prossimo collegamento.
+      _chainVerdict = NodeChainVerdict.unknown;
+      _localTipHeight = null;
     });
   }
 
@@ -226,6 +268,19 @@ class _LightningViewState extends State<LightningView> {
 
   /// Deposito on-chain: mostra un indirizzo del nodo (QR + copia).
   Future<void> _openDepositFlow() async {
+    // PERCHÉ: se la rete dichiarata dal nodo è un'altra (testnet/regtest),
+    // l'indirizzo `bc1…` appartiene a quella chain e i fondi andrebbero persi.
+    if (_chainVerdict.blocksDeposit) {
+      final loc = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            loc.lightningNodeChainNetworkMismatch(_info?.network ?? '—'),
+          ),
+        ),
+      );
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => LightningDepositScreen(
@@ -346,6 +401,48 @@ class _LightningViewState extends State<LightningView> {
     );
   }
 
+  /// Avviso di chain: rete dichiarata diversa, oppure altezza incompatibile con
+  /// la nostra chain (nodo su un fork o fermo da troppo tempo).
+  Widget _buildChainWarning(AppLocalizations loc) {
+    final info = _info;
+    final body = _chainVerdict == NodeChainVerdict.differentNetwork
+        ? loc.lightningNodeChainNetworkMismatch(info?.network ?? '—')
+        : loc.lightningNodeChainHeightMismatch(
+            NumberFormat.decimalPattern().format(info?.blockHeight ?? 0),
+            NumberFormat.decimalPattern().format(_localTipHeight ?? 0),
+          );
+    return GlassContainer(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.warning_amber,
+            size: 18,
+            color: Colors.orangeAccent,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  loc.lightningNodeChainMismatchTitle,
+                  style: const TextStyle(
+                    color: Colors.orangeAccent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(body, style: const TextStyle(color: Colors.orangeAccent)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildConnected(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final balance = _balance;
@@ -356,6 +453,10 @@ class _LightningViewState extends State<LightningView> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (_chainVerdict.needsWarning) ...[
+            _buildChainWarning(loc),
+            const SizedBox(height: 12),
+          ],
           GlassContainer(
             padding: const EdgeInsets.all(20),
             child: Column(

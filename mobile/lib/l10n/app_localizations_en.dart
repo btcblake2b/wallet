@@ -484,6 +484,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletDetailTxError => 'Failed to load transactions';
 
   @override
+  String get walletErrorSeedUnavailable =>
+      'This wallet\'s seed cannot be read on this device. Unlock the vault (if asked) or re-import the wallet from your 12/24-word backup.';
+
+  @override
+  String get walletErrorSeedMismatch =>
+      'The stored seed does not match this wallet\'s addresses. Re-import the wallet from your backup.';
+
+  @override
+  String get walletErrorDerivation =>
+      'This wallet\'s public key or derivation path is not valid. Re-import it from your 12/24-word backup.';
+
+  @override
+  String get walletErrorDetailsTitle => 'Technical details';
+
+  @override
   String get walletDetailTxExport => 'Export';
 
   @override
@@ -865,7 +880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'This Privacy Policy is provisional and will be replaced by the final version published on the official website when available.\n\n1) DATA ON YOUR DEVICE. The app does not require an account and does not store personal data on servers operated by the author. The encrypted seed (AES-256-GCM), preferences and consents remain ONLY on your device.\n\n2) DATA SENT TO THIRD PARTIES FOR OPERATION. To display balance and fees the app queries public third-party APIs:\n• mempool.guide (blockchain explorer).\n• If mempool.guide is unavailable, the app may query two community Esplora-compatible mirrors (mempool.kilombino.com, mempool.maveth.ca). This can be turned off in Settings.\n• If you enable the automatic price in Settings, the app reads the last XBT/USDC trade from neoxa.exchange (NeoXEX) on demand. If your value currency is not USD, the app also reads the USDT exchange rates from api.coinbase.com. Both can be turned off in Settings.\nEach request transmits your IP address and the public address of the queried wallet. Private keys and the seed are NEVER transmitted.\n\n3) NO TRACKERS. No analytics, no advertising, no cookies inside the app.\n\n4) RIGHTS (GDPR arts. 13-14). You have the right of access, rectification, erasure and objection by writing to the data controller: $holder — $email. Since we do not store personal data, these rights are already largely guaranteed by the fact that the data stays on your device.';
+    return 'This Privacy Policy is provisional and will be replaced by the final version published on the official website when available.\n\n1) DATA ON YOUR DEVICE. The app does not require an account and does not store personal data on servers operated by the author. The encrypted seed (AES-256-GCM), preferences and consents remain ONLY on your device.\n\n2) DATA SENT TO THIRD PARTIES FOR OPERATION. To display balance and fees the app queries public third-party APIs:\n• mempool.guide (blockchain explorer).\n• If mempool.guide is unavailable, the app may query two community Esplora-compatible mirrors (mempool.kilombino.com, mempool.maveth.ca). This can be turned off in Settings.\n• If you enable the automatic price in Settings, the app reads the XBT/USDT price from api.nonkyc.io (NonKYC) on demand. If your value currency is not USD, the app also reads the USDT exchange rates from api.coinbase.com. Both can be turned off in Settings.\nEach request transmits your IP address and the public address of the queried wallet. Private keys and the seed are NEVER transmitted.\n\n3) NO TRACKERS. No analytics, no advertising, no cookies inside the app.\n\n4) RIGHTS (GDPR arts. 13-14). You have the right of access, rectification, erasure and objection by writing to the data controller: $holder — $email. Since we do not store personal data, these rights are already largely guaranteed by the fact that the data stays on your device.';
   }
 
   @override
@@ -1610,6 +1625,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lightningDepositWarning =>
       'Send only on the blake2b network. Funds sent on the wrong network are lost.';
+
+  @override
+  String get lightningNodeChainMismatchTitle => 'Node on a different chain';
+
+  @override
+  String lightningNodeChainNetworkMismatch(Object network) {
+    return 'The node reports the $network network, not the blake2b mainnet: its addresses belong to another chain. Do not deposit to this node.';
+  }
+
+  @override
+  String lightningNodeChainHeightMismatch(Object node, Object wallet) {
+    return 'The node is at block $node, the wallet at $wallet: different chain or node not synced. Do not deposit until they are aligned.';
+  }
 
   @override
   String get lightningOnchainSendTitle => 'On-chain send';
@@ -2831,11 +2859,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fiatPriceSetDesc =>
-      'The price used for the value: enter it yourself or let the app read it from NeoXEX.';
+      'The price used for the value: enter it yourself or let the app read it from NonKYC.';
 
   @override
   String get fiatPriceDialogBody =>
-      'Enter the price of 1 XBT in USD. If you prefer, turn on the automatic price in Settings: the app then reads the latest XBT/USDC trade from NeoXEX on demand (and the USDT exchange rate for the currency you pick). The value shown is indicative, not a quote.';
+      'Enter the price of 1 XBT in USD. If you prefer, turn on the automatic price in Settings: the app then reads the XBT/USDT price from NonKYC on demand (and the USDT exchange rate for the currency you pick). The value shown is indicative, not a quote.';
 
   @override
   String get fiatPriceFieldLabel => 'Price of 1 XBT';
@@ -2851,7 +2879,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fiatPriceManualNote => 'your price, not a market quote';
 
   @override
-  String get fiatPriceMarketNote => 'market price, latest NeoXEX trade';
+  String get fiatPriceMarketNote => 'market price, NonKYC ticker';
 
   @override
   String get fiatPriceCurrency => 'Value currency';
@@ -2864,18 +2892,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Exchange rate unavailable: connect to the internet and try again.';
 
   @override
-  String get fiatPriceAuto => 'Fetch the price from NeoXEX';
+  String get fiatPriceAuto => 'Fetch the price from NonKYC';
 
   @override
   String get fiatPriceAutoDesc =>
-      'Reads the last XBT/USDC trade on demand. No polling, no background requests.';
+      'Reads the XBT/USDT price on demand. No polling, no background requests.';
 
   @override
-  String get fiatPriceAutoUpdated => 'Price updated from NeoXEX';
+  String get fiatPriceAutoUpdated => 'Price updated from NonKYC';
 
   @override
   String get fiatPriceAutoFailed =>
-      'NeoXEX is unreachable: the previous price is kept.';
+      'NonKYC is unreachable: the previous price is kept.';
 
   @override
   String get balanceChangeUnitHint =>

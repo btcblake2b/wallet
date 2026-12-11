@@ -5,7 +5,7 @@
 /// // "le principali": USD (base), EUR, GBP, CHF, JPY, CAD.
 ///
 /// // PERCHÉ tutto passa da USDT: non esiste un mercato EUR/XBT. Il prezzo di
-/// // XBT è quotato in USDC da NeoXEX, quindi si converte XBT → USDT → valuta
+/// // XBT è quotato in USDT su NonKYC, quindi si converte XBT → USDT → valuta
 /// // locale usando il cambio della valuta su USDT (mercato reale, non un
 /// // tasso BCE).
 enum FiatCurrency {

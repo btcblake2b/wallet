@@ -24,7 +24,7 @@
     "name": "Btc Blake2b Wallet",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Android",
-    "softwareVersion": "0.4.2",
+    "softwareVersion": "0.4.3",
     "url": "https://btcblake2b.org/",
     "downloadUrl": "https://github.com/btcblake2b/wallet/releases",
     "installUrl": "https://zapstore.dev/apps/com.btcblake2b.wallet",
@@ -176,7 +176,7 @@
         </details>
         <details>
           <summary>What data is transmitted?</summary>
-          <p>For balance, fees and history the app queries one public API (<code>mempool.guide</code>). If that service is unavailable, the app may query two community Esplora-compatible mirrors (<code>mempool.kilombino.com</code>, <code>mempool.maveth.ca</code>). This can be turned off in Settings. If you enable the automatic price in Settings, the app reads the last XBT/USDC trade from <code>neoxa.exchange</code> (NeoXEX) on demand. If the value currency is not USD, it also reads the USDT exchange rates from <code>api.coinbase.com</code>. Both can be turned off in Settings. These requests may expose your IP address and the queried public address to the provider.</p>
+          <p>For balance, fees and history the app queries one public API (<code>mempool.guide</code>). If that service is unavailable, the app may query two community Esplora-compatible mirrors (<code>mempool.kilombino.com</code>, <code>mempool.maveth.ca</code>). This can be turned off in Settings. If you enable the automatic price in Settings, the app reads the XBT/USDT price from <code>api.nonkyc.io</code> (NonKYC) on demand. If the value currency is not USD, it also reads the USDT exchange rates from <code>api.coinbase.com</code>. Both can be turned off in Settings. These requests may expose your IP address and the queried public address to the provider.</p>
         </details>
         <details>
           <summary>Is there replay protection?</summary>
