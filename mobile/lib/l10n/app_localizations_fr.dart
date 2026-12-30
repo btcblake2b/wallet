@@ -152,7 +152,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsExplorerMirrorsDesc =>
-      'Si mempool.guide ne répond pas, l\'app interroge deux miroirs communautaires. Désactivez pour n\'utiliser que mempool.guide.';
+      'Si mempool.lazarus-xbt.xyz ne répond pas, l\'app interroge deux miroirs communautaires. Désactivez pour n\'utiliser que mempool.lazarus-xbt.xyz.';
 
   @override
   String get settingsSectionInterface => 'Interface';
@@ -284,7 +284,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get infoPrivacyBasicsBody =>
-      'Chaque \'Recevoir\' crée une adresse neuve : la réutiliser relie tes paiements entre eux. L\'app n\'a ni compte ni télémétrie et interroge une API publique (mempool.guide) pour les données on-chain, qui voit ton IP. Pour un maximum de confidentialité : VPN ou ton propre nœud, et ne publie jamais ta xpub.';
+      'Chaque \'Recevoir\' crée une adresse neuve : la réutiliser relie tes paiements entre eux. L\'app n\'a ni compte ni télémétrie et interroge une API publique (mempool.lazarus-xbt.xyz) pour les données on-chain, qui voit ton IP. Pour un maximum de confidentialité : VPN ou ton propre nœud, et ne publie jamais ta xpub.';
 
   @override
   String get infoCoinControlTitle => 'Coin control (sélection UTXO)';
@@ -883,7 +883,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'Cette politique de confidentialité est provisoire et sera remplacée par la version définitive publiée sur le site officiel lorsqu\'elle sera disponible.\n\n1) DONNÉES SUR L\'APPAREIL. L\'application n\'exige pas de compte et n\'enregistre pas de données personnelles sur les serveurs de l\'auteur. La phrase de récupération chiffrée (AES-256-GCM), les préférences et les consentements restent UNIQUEMENT sur votre appareil.\n\n2) DONNÉES TRANSMISES À DES TIERS POUR LE FONCTIONNEMENT. Pour afficher le solde et les frais, l\'application interroge des API publiques de tiers :\n• mempool.guide (explorateur de blockchain).\n• Si mempool.guide n\'est pas disponible, l\'app peut interroger deux miroirs communautaires compatibles Esplora (mempool.kilombino.com, mempool.maveth.ca). Cette option peut être désactivée dans les Réglages.\n• Si vous activez le prix automatique dans les Réglages, l\'app lit le prix XBT/USDT à la demande depuis api.nonkyc.io (NonKYC). Si votre devise n\'est pas USD, l\'app lit aussi les taux USDT depuis api.coinbase.com. Les deux peuvent être désactivés dans les Réglages.\nÀ chaque requête, votre adresse IP et l\'adresse publique du portefeuille interrogé sont transmises. Les clés privées et la phrase de récupération ne sont JAMAIS transmises.\n\n3) AUCUN TRACEUR. Aucune analyse, aucune publicité, aucun cookie au sein de l\'application.\n\n4) DROITS (GDPR art. 13-14). Vous disposez des droits d\'accès, de rectification, d\'effacement et d\'opposition en écrivant au responsable du traitement : $holder — $email. Étant donné que nous ne conservons pas de données personnelles, ces droits sont déjà largement garantis par le fait que les données restent sur votre appareil.';
+    return 'Cette politique de confidentialité est provisoire et sera remplacée par la version définitive publiée sur le site officiel lorsqu\'elle sera disponible.\n\n1) DONNÉES SUR L\'APPAREIL. L\'application n\'exige pas de compte et n\'enregistre pas de données personnelles sur les serveurs de l\'auteur. La phrase de récupération chiffrée (AES-256-GCM), les préférences et les consentements restent UNIQUEMENT sur votre appareil.\n\n2) DONNÉES TRANSMISES À DES TIERS POUR LE FONCTIONNEMENT. Pour afficher le solde et les frais, l\'application interroge des API publiques de tiers :\n• mempool.lazarus-xbt.xyz (explorateur de blockchain).\n• Si mempool.lazarus-xbt.xyz n\'est pas disponible, l\'app peut interroger deux miroirs communautaires compatibles Esplora (mempool.kilombino.com, mempool.maveth.ca). Cette option peut être désactivée dans les Réglages.\n• Si vous activez le prix automatique dans les Réglages, l\'app lit le prix XBT/USDT à la demande depuis api.nonkyc.io (NonKYC). Si votre devise n\'est pas USD, l\'app lit aussi les taux USDT depuis api.coinbase.com. Les deux peuvent être désactivés dans les Réglages.\nÀ chaque requête, votre adresse IP et l\'adresse publique du portefeuille interrogé sont transmises. Les clés privées et la phrase de récupération ne sont JAMAIS transmises.\n\n3) AUCUN TRACEUR. Aucune analyse, aucune publicité, aucun cookie au sein de l\'application.\n\n4) DROITS (GDPR art. 13-14). Vous disposez des droits d\'accès, de rectification, d\'effacement et d\'opposition en écrivant au responsable du traitement : $holder — $email. Étant donné que nous ne conservons pas de données personnelles, ces droits sont déjà largement garantis par le fait que les données restent sur votre appareil.';
   }
 
   @override
@@ -2730,7 +2730,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get webVaultNoticeBody =>
-      'Ici la seed chiffrée est stockée dans le navigateur (localStorage, avec une copie IndexedDB) et la clé est enveloppée par ton mot de passe. Le coffre se verrouille après 10 minutes d\'inactivité et quand la page est masquée, mais du code exécuté dans la page pendant que le coffre est déverrouillé peut lire les clés : le navigateur ne peut pas s\'en défendre. Pour des montants réels, utilise l\'app Android, où les clés restent dans le trousseau du système.';
+      'Ici la seed chiffrée est stockée dans le navigateur (localStorage, avec une copie IndexedDB) et la clé est enveloppée par ton mot de passe. Le coffre se verrouille après 10 minutes d\'inactivité et quand la page est masquée, mais du code exécuté dans la page pendant que le coffre est déverrouillé peut lire les clés : le navigateur ne peut pas s\'en défendre. Pour des montants réels, utilise l\'app Android, où les clés restent dans le trousseau du système. Effacer les données du site dans le navigateur (ou désinstaller l\'app en supprimant ses données) supprime aussi le portefeuille : conserve ta sauvegarde de 12/24 mots.';
 
   @override
   String get webVaultNoticeDownload => 'Télécharger l\'app Android';

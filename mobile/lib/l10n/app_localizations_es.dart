@@ -152,7 +152,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsExplorerMirrorsDesc =>
-      'Si mempool.guide no responde, la app consulta dos réplicas comunitarias. Desactívalo para usar solo mempool.guide.';
+      'Si mempool.lazarus-xbt.xyz no responde, la app consulta dos réplicas comunitarias. Desactívalo para usar solo mempool.lazarus-xbt.xyz.';
 
   @override
   String get settingsSectionInterface => 'Interfaz';
@@ -282,7 +282,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get infoPrivacyBasicsBody =>
-      'Cada \'Recibir\' crea una dirección nueva: reutilizarla enlaza tus pagos. La app no tiene cuenta ni telemetría y pide los datos on-chain a una API pública (mempool.guide), que ve tu IP. Para máxima privacidad usa una VPN o tu nodo, y nunca publiques tu xpub.';
+      'Cada \'Recibir\' crea una dirección nueva: reutilizarla enlaza tus pagos. La app no tiene cuenta ni telemetría y pide los datos on-chain a una API pública (mempool.lazarus-xbt.xyz), que ve tu IP. Para máxima privacidad usa una VPN o tu nodo, y nunca publiques tu xpub.';
 
   @override
   String get infoCoinControlTitle => 'Control de monedas (selección UTXO)';
@@ -883,7 +883,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'Esta Política de Privacidad es provisional y será sustituida por la versión definitiva publicada en el sitio web oficial cuando esté disponible.\n\n1) DATOS EN EL DISPOSITIVO. La aplicación no requiere una cuenta y no guarda datos personales en servidores del autor. La semilla cifrada (AES-256-GCM), las preferencias y los consentimientos permanecen SOLO en tu dispositivo.\n\n2) DATOS TRANSMITIDOS A TERCEROS PARA EL FUNCIONAMIENTO. Para mostrar el saldo y las comisiones, la aplicación consulta API públicas de terceros:\n• mempool.guide (explorador de blockchain).\n• Si mempool.guide no está disponible, la app puede consultar dos réplicas comunitarias compatibles con Esplora (mempool.kilombino.com, mempool.maveth.ca). Esta opción se puede desactivar en Ajustes.\n• Si activas el precio automático en Ajustes, la app lee el precio XBT/USDT de api.nonkyc.io (NonKYC) bajo demanda. Si tu moneda no es USD, la app también lee los cambios USDT de api.coinbase.com. Ambas opciones se pueden desactivar en Ajustes.\nEn cada solicitud se transmiten tu dirección IP y la dirección pública del monedero consultado. Las claves privadas y la semilla NUNCA se transmiten.\n\n3) SIN RASTREADORES. Ninguna analítica, ninguna publicidad, ninguna cookie dentro de la aplicación.\n\n4) DERECHOS (GDPR arts. 13-14). Tienes derecho de acceso, rectificación, supresión y oposición escribiendo al responsable del tratamiento: $holder — $email. Dado que no almacenamos datos personales, estos derechos ya están garantizados en gran parte por el hecho de que los datos permanecen en tu dispositivo.';
+    return 'Esta Política de Privacidad es provisional y será sustituida por la versión definitiva publicada en el sitio web oficial cuando esté disponible.\n\n1) DATOS EN EL DISPOSITIVO. La aplicación no requiere una cuenta y no guarda datos personales en servidores del autor. La semilla cifrada (AES-256-GCM), las preferencias y los consentimientos permanecen SOLO en tu dispositivo.\n\n2) DATOS TRANSMITIDOS A TERCEROS PARA EL FUNCIONAMIENTO. Para mostrar el saldo y las comisiones, la aplicación consulta API públicas de terceros:\n• mempool.lazarus-xbt.xyz (explorador de blockchain).\n• Si mempool.lazarus-xbt.xyz no está disponible, la app puede consultar dos réplicas comunitarias compatibles con Esplora (mempool.kilombino.com, mempool.maveth.ca). Esta opción se puede desactivar en Ajustes.\n• Si activas el precio automático en Ajustes, la app lee el precio XBT/USDT de api.nonkyc.io (NonKYC) bajo demanda. Si tu moneda no es USD, la app también lee los cambios USDT de api.coinbase.com. Ambas opciones se pueden desactivar en Ajustes.\nEn cada solicitud se transmiten tu dirección IP y la dirección pública del monedero consultado. Las claves privadas y la semilla NUNCA se transmiten.\n\n3) SIN RASTREADORES. Ninguna analítica, ninguna publicidad, ninguna cookie dentro de la aplicación.\n\n4) DERECHOS (GDPR arts. 13-14). Tienes derecho de acceso, rectificación, supresión y oposición escribiendo al responsable del tratamiento: $holder — $email. Dado que no almacenamos datos personales, estos derechos ya están garantizados en gran parte por el hecho de que los datos permanecen en tu dispositivo.';
   }
 
   @override
@@ -2724,7 +2724,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get webVaultNoticeBody =>
-      'Aquí la semilla cifrada se guarda en el navegador (localStorage, con copia en IndexedDB) y la clave está envuelta por tu contraseña. La bóveda se bloquea tras 10 minutos de inactividad y cuando la página se oculta, pero el código que se ejecuta en la página mientras la bóveda está desbloqueada puede leer las claves: el navegador no puede defenderse de eso. Para importes reales usa la app Android, donde las claves quedan en el llavero del sistema.';
+      'Aquí la semilla cifrada se guarda en el navegador (localStorage, con copia en IndexedDB) y la clave está envuelta por tu contraseña. La bóveda se bloquea tras 10 minutos de inactividad y cuando la página se oculta, pero el código que se ejecuta en la página mientras la bóveda está desbloqueada puede leer las claves: el navegador no puede defenderse de eso. Para importes reales usa la app Android, donde las claves quedan en el llavero del sistema. Borrar los datos del sitio en el navegador (o desinstalar la app eliminando sus datos) también elimina el wallet: conserva tu copia de seguridad de 12/24 palabras.';
 
   @override
   String get webVaultNoticeDownload => 'Descargar la app Android';

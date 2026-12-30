@@ -230,7 +230,7 @@ void main() {
       // PERCHÉ: con i mirror disattivati resta il solo primario.
       expect(
         ExplorerMirrors.instance.readHosts,
-        equals(['https://mempool.guide/api']),
+        equals(['https://mempool.lazarus-xbt.xyz/api']),
       );
     });
 

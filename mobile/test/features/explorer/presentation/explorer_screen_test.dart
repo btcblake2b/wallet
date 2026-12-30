@@ -6,10 +6,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:btc_blake2b_wallet/core/services/explorer_api.dart';
+import 'package:btc_blake2b_wallet/core/services/explorer_throttle.dart';
 import 'package:btc_blake2b_wallet/features/explorer/presentation/explorer_screen.dart';
 import 'package:btc_blake2b_wallet/l10n/app_localizations.dart';
 
 void main() {
+  // PERCHÉ (30/12/2026): il backoff 429 è di processo → ogni test parte pulito.
+  setUp(ExplorerHostBackoff.reset);
+
   group('ExplorerScreen', () {
     testWidgets('mostra saldo, tx count e tip height dopo il load',
         (tester) async {

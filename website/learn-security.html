@@ -98,7 +98,7 @@
       <li>There is no "forgot password" flow. The recovery phrase is the only way back — that is precisely why it exists.</li>
       <li>Enable the app lock and screen protection if you use the wallet in public.</li>
     </ul>
-    <p><strong>On the web/PWA variant</strong> the encrypted seed lives in the browser's <code>localStorage</code>. It is the best a browser can do, but weaker than a phone keyring: any script running in that page while the vault is unlocked can read the keys in memory, and an XSS bug is a real threat. For meaningful funds, use the mobile app.</p>
+    <p><strong>On the web/PWA variant</strong> the encrypted seed lives in the browser's <code>localStorage</code>. It is the best a browser can do, but weaker than a phone keyring: any script running in that page while the vault is unlocked can read the keys in memory, and an XSS bug is a real threat. For meaningful funds, use the mobile app. Clearing the browser's site data (or uninstalling the app with its data) also deletes the wallet: keep your 12/24-word backup.</p>
 
     <h2 id="device">5. Device hygiene</h2>
     <ul>

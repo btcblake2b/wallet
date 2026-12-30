@@ -20,6 +20,7 @@ import '../models/wallet_balance.dart';
 import '../models/wallet_snapshot.dart';
 import 'address_pool.dart';
 import 'explorer_api.dart';
+import 'explorer_throttle.dart';
 import 'explorer_mirrors.dart';
 import 'pending_send_registry.dart';
 import 'rbf_params_registry.dart';
@@ -34,7 +35,7 @@ export '../models/utxo_info.dart' show UtxoInfo;
 String get _kBaseUrl => BitcoinNetworkConfig.blockstreamApiBaseUrl;
 
 // PERCHÉ: User-Agent condiviso (stessa costante di ExplorerApi): tutte le
-// richieste a mempool.guide si identificano come app BtcBlake2bWallet.
+// richieste agli host Esplora si identificano come app BtcBlake2bWallet.
 const Map<String, String> _kApiHeaders = {'User-Agent': kExplorerUserAgent};
 
 // PERCHÉ: Circuit breaker previene chiamate a cascata quando Blockstream API è down.
@@ -778,13 +779,21 @@ class BitcoinService {
 
   /// GET con failover fra gli host Esplora configurati.
   ///
-  /// Ritorna la prima risposta 200; se nessun host risponde 200 ritorna la
-  /// risposta dell'host corrente (semantica dei chiamanti invariata: es.
-  /// "HTTP 500"); se nessun host risponde affatto rilancia l'errore di
-  /// trasporto ricevuto.
+  /// Ritorna la prima risposta 200 VALIDA secondo [isValid]; se nessun host
+  /// risponde 200 con un payload valido ritorna la risposta dell'host corrente
+  /// (semantica dei chiamanti invariata: es. "HTTP 500" o il body non valido,
+  /// che il chiamante mappa in `bad_response`); se nessun host risponde affatto
+  /// rilancia l'errore di trasporto ricevuto.
+  ///
+  /// [isValid] serve a riconoscere il 200 con payload INATTESO (es. pagina HTML
+  /// di un redirect/portale): quell'host non è utilizzabile e si passa al
+  /// successivo. PERCHÉ (29/12/2026): senza questo controllo un redirect verso
+  /// un dominio che serve HTML faceva fallire lo scan UTXO (bad_response su 40
+  /// indirizzi → circuit breaker → "saldo non disponibile").
   Future<http.Response> _getWithFailover(
     String path, {
     required Duration timeout,
+    bool Function(http.Response response)? isValid,
   }) async {
     // FLOW: Lettura on-chain con failover Esplora
     // PERCHÉ: la lista arriva dalla politica di processo — se l'utente ha
@@ -794,10 +803,12 @@ class BitcoinService {
     if (!allowed.contains(_activeBaseUrl)) {
       _activeBaseUrl = allowed.first;
     }
-    final hosts = <String>[
+    // PERCHÉ (30/12/2026): gli host in pausa (hanno risposto 429 da poco)
+    // finiscono in coda — le richieste in raffica vanno subito agli altri.
+    final hosts = ExplorerHostBackoff.order(<String>[
       _activeBaseUrl,
       ...allowed.where((h) => h != _activeBaseUrl),
-    ];
+    ]);
     http.Response? reportedResponse;
     Object? reportedError;
 
@@ -806,25 +817,50 @@ class BitcoinService {
       final isCurrentHost = host == _activeBaseUrl;
       http.Response response;
       try {
-        response = await _client
-            .get(Uri.parse('$host/$path'), headers: _kApiHeaders)
-            .timeout(timeout);
+        // PERCHÉ: gate di concorrenza — lo scan lancia decine di richieste
+        // insieme; senza tetto la raffica fa scattare il 429 del primario.
+        response = await ExplorerRequestGate.run(
+          () => _client
+              .get(Uri.parse('$host/$path'), headers: _kApiHeaders)
+              .timeout(timeout),
+        );
       } on Exception catch (e) {
         // PERCHÉ: errore di trasporto (timeout/rete) → host successivo.
         reportedError ??= e;
         continue;
       }
       if (response.statusCode == 200) {
-        // STEP: 2 — host sticky: le richieste successive restano qui.
-        if (!isCurrentHost) {
-          debugPrint('[BitcoinService] failover attivo su $host (/$path)');
-          _activeBaseUrl = host;
+        if (isValid == null || isValid(response)) {
+          // STEP: 2 — host sticky: le richieste successive restano qui.
+          if (!isCurrentHost) {
+            debugPrint('[BitcoinService] failover attivo su $host (/$path)');
+            _activeBaseUrl = host;
+          }
+          return response;
         }
-        return response;
+        // PERCHÉ (29/12/2026): 200 con payload inatteso (HTML, JSON non
+        // conforme) = host non utilizzabile → host successivo, senza marcare
+        // lo sticky. Si conserva la risposta per l'errore finale se nessun
+        // altro host è valido.
+        debugPrint(
+          '[BitcoinService] 200 non valido da $host (/$path) → failover',
+        );
+        reportedResponse ??= response;
+        continue;
       }
       // PERCHÉ: 404 e altri esiti definitivi NON fanno failover — è una
       // risposta valida del servizio (tx sconosciuta, indirizzo senza dati).
       if (!_isFailoverStatusCode(response.statusCode)) return response;
+      // PERCHÉ (30/12/2026): sul 429 l'host va in pausa (Retry-After se c'è):
+      // le prossime richieste lo evitano invece di ripresentarsi e rimangiarsi
+      // un altro 429.
+      if (response.statusCode == 429) {
+        ExplorerHostBackoff.markRateLimited(
+          host,
+          retryAfter: response.headers['retry-after'],
+        );
+        debugPrint('[BitcoinService] 429 da $host → host in pausa');
+      }
       reportedResponse ??= response; // 429/500/502/503 → host successivo
     }
     if (reportedResponse != null) return reportedResponse;
@@ -837,6 +873,28 @@ class BitcoinService {
       statusCode == 500 ||
       statusCode == 502 ||
       statusCode == 503;
+
+  /// True se il body di un 200 è una lista JSON (payload di `/utxo` e `/txs`).
+  static bool _isJsonListBody(http.Response response) {
+    try {
+      return jsonDecode(response.body) is List<dynamic>;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  /// True se il body di un 200 è un oggetto JSON (payload di `/tx` e fee).
+  static bool _isJsonObjectBody(http.Response response) {
+    try {
+      return jsonDecode(response.body) is Map<String, dynamic>;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  /// True se il body di un 200 è un intero puro (`/blocks/tip/height`).
+  static bool _isIntBody(http.Response response) =>
+      int.tryParse(response.body.trim()) != null;
 
   String generateMnemonic() => bip39.generateMnemonic();
 
@@ -969,7 +1027,11 @@ class BitcoinService {
     final t0 = DateTime.now().millisecondsSinceEpoch;
     // PERCHÉ (S7): il tip height si fetca UNA volta e si passa a tutti i
     // fetchUtxos paralleli — evita N chiamate duplicate a /blocks/tip/height.
-    final tipHeight = await _fetchTipHeight();
+    // PERCHÉ (30/12/2026): la richiesta parte SUBITO, in parallelo alla
+    // derivazione del primo blocco (`compute`/isolate ~1 s): prima si
+    // aspettava il tip e solo dopo si derivava → le due latenze si sommavano
+    // all'apertura dell'app.
+    final tipFuture = _fetchTipHeight();
 
     Future<Map<String, List<UtxoInfo>>> scanChain(int chainIndex) async {
       final found = <String, List<UtxoInfo>>{};
@@ -978,6 +1040,7 @@ class BitcoinService {
       while (consecutiveEmpty < gapLimit && start < pool.maxAddresses) {
         // Deriva il blocco corrente solo se serve davvero.
         await pool.ensure(start + gapLimit);
+        final tipHeight = await tipFuture;
         final chainAddrs = chainIndex == 0 ? pool.external : pool.change;
         if (start >= chainAddrs.length) break; // cap raggiunto
         final end = (start + gapLimit) > chainAddrs.length
@@ -1187,10 +1250,10 @@ class BitcoinService {
     // PERCHÉ: Circuit breaker — previene chiamate a cascata se API down
     return _cb.call(() async {
       // FLOW: Visualizzazione Saldo Wallet
-      // STEP: 1 — saldo da mempool.guide (Esplora-compatibile, unica fonte).
-      // PERCHÉ: dal 2026-09-08 le letture on-chain usano SOLO mempool.guide —
-      // il backend personale watch-only è stato rimosso dall'app. Una sola
-      // richiesta per indirizzo (nessun doppio salto di fallback).
+      // STEP: 1 — saldo dall'esploratore Esplora-compatibile (con failover).
+      // PERCHÉ: dal 2026-09-08 il backend personale watch-only è stato rimosso
+      // dall'app. Una sola richiesta per indirizzo (nessun doppio salto di
+      // fallback); `ExplorerApi` gestisce host primario + mirror.
       final explorer = ExplorerApi(client: _client, maxAttempts: 3);
       return explorer.fetchAddressInfo(address);
     });
@@ -1384,7 +1447,9 @@ class BitcoinService {
     int gapLimit = 20,
     int limit = 25,
   }) async {
-    final tipHeight = await _fetchTipHeight();
+    // PERCHÉ (30/12/2026): tip in parallelo alla derivazione (stesso motivo di
+    // _scanPoolForUtxos); qui il tip serve solo alla fine, per le conferme.
+    final tipFuture = _fetchTipHeight();
 
     Future<List<Map<String, dynamic>>> fetchChainTxs(int chainIndex) async {
       final collected = <Map<String, dynamic>>[];
@@ -1430,6 +1495,7 @@ class BitcoinService {
     // attribuire correttamente vin/vout di una tx che tocca più nostre chiavi.
     final walletAddresses = {...pool.external, ...pool.change};
 
+    final tipHeight = await tipFuture;
     final byTxid = <String, Map<String, dynamic>>{};
     for (final txs in chainTxLists) {
       for (final json in txs) {
@@ -1466,6 +1532,7 @@ class BitcoinService {
         response = await _getWithFailover(
           'address/$address/utxo',
           timeout: const Duration(seconds: 10),
+          isValid: _isJsonListBody,
         );
       } on ApiException catch (e) {
         // PERCHÉ l'indirizzo nel messaggio: un wallet si scansiona su 40+
@@ -1554,6 +1621,7 @@ class BitcoinService {
       final txResp = await _getWithFailover(
         'tx/$txid',
         timeout: const Duration(seconds: 5),
+        isValid: _isJsonObjectBody,
       );
       if (txResp.statusCode == 200) {
         final txJson = jsonDecode(txResp.body) as Map<String, dynamic>;
@@ -1627,6 +1695,7 @@ class BitcoinService {
       final response = await _getWithFailover(
         'blocks/tip/height',
         timeout: const Duration(seconds: 10),
+        isValid: _isIntBody,
       );
       if (response.statusCode == 200) {
         return int.tryParse(response.body.trim());
@@ -1648,6 +1717,7 @@ class BitcoinService {
         final response = await _getWithFailover(
           'address/$address/txs',
           timeout: const Duration(seconds: 10),
+          isValid: _isJsonListBody,
         );
         if (response.statusCode != 200) return const [];
         final list = jsonDecode(response.body) as List<dynamic>;
@@ -1881,6 +1951,7 @@ class BitcoinService {
         final response = await _getWithFailover(
           'v1/fees/recommended',
           timeout: const Duration(seconds: 10),
+          isValid: _isJsonObjectBody,
         );
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -1906,7 +1977,7 @@ class BitcoinService {
     // il POST fallisce e il SUO breaker si apre dopo 3 tentativi — senza
     // bloccare le letture (saldo/storico) e viceversa.
     return _cbBroadcast.call(() async {
-      // STEP: 1 — host abilitati al broadcast (mempool.guide, kilombino).
+      // STEP: 1 — host abilitati al broadcast (primario, kilombino).
       // PERCHÉ (2026-09-16): il failover scatta SOLO se il POST non ha
       // ricevuto alcuna risposta HTTP (errore di trasporto): una risposta di
       // errore (400 tx invalida, 500…) è un esito definitivo e non va

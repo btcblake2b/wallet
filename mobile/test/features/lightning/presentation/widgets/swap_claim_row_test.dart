@@ -12,7 +12,7 @@ void main() {
       '4f9978280af97b1c3551e396c47856e396193795c6f50925dbf6d098d3f4fd40';
   const label = 'Claim txid';
   const hint = 'Confirming with the next block.';
-  const explorerUrl = 'https://mempool.guide/tx/$txid';
+  const explorerUrl = 'https://mempool.lazarus-xbt.xyz/tx/$txid';
 
   Widget wrap({String? url}) => MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

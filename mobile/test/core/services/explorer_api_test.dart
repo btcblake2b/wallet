@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:btc_blake2b_wallet/core/services/explorer_api.dart';
 import 'package:btc_blake2b_wallet/core/services/explorer_mirrors.dart';
+import 'package:btc_blake2b_wallet/core/services/explorer_throttle.dart';
 
 class MockStorage extends Mock implements FlutterSecureStorage {}
 
@@ -27,8 +28,14 @@ Future<void> _setMirrors(bool enabled) async {
 
 void main() {
   // PERCHÉ: il registro dei mirror è di processo → ogni test parte dal default.
-  setUp(ExplorerMirrors.resetForTest);
-  tearDown(ExplorerMirrors.resetForTest);
+  setUp(() {
+    ExplorerMirrors.resetForTest();
+    ExplorerHostBackoff.reset();
+  });
+  tearDown(() {
+    ExplorerMirrors.resetForTest();
+    ExplorerHostBackoff.reset();
+  });
 
   group('ExplorerApi', () {
     test('fetchAddressInfo parsa balance e tx_count dal payload chain_stats',
@@ -120,12 +127,12 @@ void main() {
 
     test('addressBalance fa UNA sola richiesta e ritorna il saldo (anche 0)',
         () async {
-      // PERCHÉ (2026-09-08): unica fonte mempool.guide — un saldo 0 è un
+      // PERCHÉ (2026-09-08): unica fonte mempool.lazarus-xbt.xyz — un saldo 0 è un
       // saldo reale, niente doppio salto di fallback.
       var calls = 0;
       final mock = MockClient((request) async {
         calls++;
-        expect(request.url.host, equals('mempool.guide'));
+        expect(request.url.host, equals('mempool.lazarus-xbt.xyz'));
         return http.Response(
           jsonEncode({
             'chain_stats': {
@@ -331,7 +338,7 @@ void main() {
         baseRetryDelay: Duration.zero,
         // PERCHÉ: test unitario del retry single-host; il failover fra host ha
         // test dedicati nel gruppo "failover multi-host".
-        baseUrls: const ['https://mempool.guide/api'],
+        baseUrls: const ['https://mempool.lazarus-xbt.xyz/api'],
       );
 
       await expectLater(
@@ -369,7 +376,7 @@ void main() {
 
     // ── Failover fra host Esplora (2026-09-16) ──
     group('failover multi-host', () {
-      const primary = 'https://mempool.guide/api';
+      const primary = 'https://mempool.lazarus-xbt.xyz/api';
       const mirror = 'https://mempool.kilombino.com/api';
       const mirror2 = 'https://mempool.maveth.ca/api';
       const hosts = <String>[primary, mirror, mirror2];
@@ -394,7 +401,7 @@ void main() {
         final hostsHit = <String>[];
         final mock = MockClient((request) async {
           hostsHit.add(request.url.host);
-          if (request.url.host == 'mempool.guide') {
+          if (request.url.host == 'mempool.lazarus-xbt.xyz') {
             return http.Response('{"error":"node_unavailable"}', 503);
           }
           return balanceResponse(90000);
@@ -404,7 +411,88 @@ void main() {
         final balance = await api.addressBalance('bc1qtest');
 
         expect(balance.balanceSats, equals(90000));
-        expect(hostsHit, equals(['mempool.guide', 'mempool.kilombino.com']));
+        expect(
+          hostsHit,
+          equals(['mempool.lazarus-xbt.xyz', 'mempool.kilombino.com']),
+        );
+      });
+
+      test('primario 200 con HTML (redirect portale) → saldo dal mirror',
+          () async {
+        // PERCHÉ (29/12/2026): un 200 con HTML non è un payload Esplora valido:
+        // deve valere come host indisponibile (failover), non come bad_response
+        // fatale.
+        final hostsHit = <String>[];
+        final mock = MockClient((request) async {
+          hostsHit.add(request.url.host);
+          if (request.url.host == 'mempool.lazarus-xbt.xyz') {
+            return http.Response(
+              '<!doctype html><html><body>FAQ</body></html>',
+              200,
+              headers: {'content-type': 'text/html; charset=utf-8'},
+            );
+          }
+          return balanceResponse(90000);
+        });
+        final api = ExplorerApi(client: mock, baseUrls: hosts);
+
+        final balance = await api.addressBalance('bc1qtest');
+
+        expect(balance.balanceSats, equals(90000));
+        expect(
+          hostsHit,
+          equals(['mempool.lazarus-xbt.xyz', 'mempool.kilombino.com']),
+        );
+      });
+
+      test('errore di trasporto non-ClientException (es. TLS) → failover',
+          () async {
+        // PERCHÉ: su IO un handshake TLS fallito è HandshakeException, NON
+        // http.ClientException → prima usciva dal loop senza provare il mirror.
+        final hostsHit = <String>[];
+        final mock = MockClient((request) async {
+          hostsHit.add(request.url.host);
+          if (request.url.host == 'mempool.lazarus-xbt.xyz') {
+            throw Exception('Handshake error in client');
+          }
+          return balanceResponse(42000);
+        });
+        final api = ExplorerApi(client: mock, baseUrls: hosts);
+
+        final balance = await api.addressBalance('bc1qtest');
+
+        expect(balance.balanceSats, equals(42000));
+        expect(
+          hostsHit,
+          equals(['mempool.lazarus-xbt.xyz', 'mempool.kilombino.com']),
+        );
+      });
+
+      test('429 dal primario → host in pausa, la chiamata dopo va al mirror',
+          () async {
+        // PERCHÉ (30/12/2026): il 429 mette l'host in pausa (ExplorerHostBackoff)
+        // e la richiesta successiva non lo ritenta: va direttamente al mirror.
+        final hostsHit = <String>[];
+        final mock = MockClient((request) async {
+          hostsHit.add(request.url.host);
+          if (request.url.host == 'mempool.lazarus-xbt.xyz') {
+            return http.Response('rate', 429);
+          }
+          return balanceResponse(1000);
+        });
+        final api = ExplorerApi(client: mock, baseUrls: hosts);
+
+        await api.addressBalance('bc1qtest');
+        await api.addressBalance('bc1qtest');
+
+        expect(
+          hostsHit,
+          equals([
+            'mempool.lazarus-xbt.xyz',
+            'mempool.kilombino.com',
+            'mempool.kilombino.com',
+          ]),
+        );
       });
 
       test('404 dal primario → not_found senza failover (1 richiesta)',
@@ -448,7 +536,7 @@ void main() {
         final hostsHit = <String>[];
         final mock = MockClient((request) async {
           hostsHit.add(request.url.host);
-          if (request.url.host == 'mempool.guide') {
+          if (request.url.host == 'mempool.lazarus-xbt.xyz') {
             return http.Response('{"error":"node_unavailable"}', 503);
           }
           return balanceResponse(1234);
@@ -461,7 +549,7 @@ void main() {
         expect(
           hostsHit,
           equals([
-            'mempool.guide',
+            'mempool.lazarus-xbt.xyz',
             'mempool.kilombino.com',
             'mempool.kilombino.com',
           ]),
@@ -484,7 +572,7 @@ void main() {
         expect(calls, equals(1)); // maxAttempts default 1, un solo host
       });
 
-      // ── Interruttore "usa solo mempool.guide" (Impostazioni) ──
+      // ── Interruttore "usa solo mempool.lazarus-xbt.xyz" (Impostazioni) ──
 
       test('interruttore OFF: primario 503 → nessun mirror contattato',
           () async {
@@ -504,7 +592,7 @@ void main() {
                 .having((e) => e.code, 'code', 'node_unavailable'),
           ),
         );
-        expect(hostsHit, equals(['mempool.guide']));
+        expect(hostsHit, equals(['mempool.lazarus-xbt.xyz']));
       });
 
       test('interruttore OFF dopo un failover: si torna al primario', () async {
@@ -513,7 +601,7 @@ void main() {
         var primaryCalls = 0;
         final mock = MockClient((request) async {
           hostsHit.add(request.url.host);
-          if (request.url.host == 'mempool.guide') {
+          if (request.url.host == 'mempool.lazarus-xbt.xyz') {
             primaryCalls++;
             // PERCHÉ: il primario fallisce solo al primo giro (quello che fa
             // scattare il failover); dopo l'OFF deve rispondere normalmente,
@@ -534,7 +622,11 @@ void main() {
         expect(dopo.balanceSats, equals(1234));
         expect(
           hostsHit,
-          equals(['mempool.guide', 'mempool.kilombino.com', 'mempool.guide']),
+          equals([
+            'mempool.lazarus-xbt.xyz',
+            'mempool.kilombino.com',
+            'mempool.lazarus-xbt.xyz',
+          ]),
         );
       });
     });

@@ -32,6 +32,10 @@ String? apiErrorReason(AppLocalizations loc, String code) {
     case 'node_unavailable':
     case 'internal_error':
     case 'service_unavailable':
+    // PERCHÉ (29/12/2026): un 200 con payload inatteso (es. HTML) o un body
+    // malformato è un problema del servizio: senza questo case la Home
+    // mostrava "Saldo non disponibile" senza alcun motivo (vicolo cieco).
+    case 'bad_response':
       return loc.explorerErrorNodeUnavailable;
     case 'timeout':
       return loc.explorerErrorTimeout;

@@ -128,17 +128,27 @@ class BitcoinNetworkConfig {
   // ============================================================
   // FLOW: Lettura on-chain con failover Esplora
   // PERCHÉ (2026-09-16): la rete blake2b non usa Blockstream; il primario è
-  // mempool.guide (Esplora-compatibile), affiancato da due mirror comunitari
-  // verificati live il 16/09/2026 (stesso tip 972376 e stesso saldo netto per
-  // lo stesso indirizzo). La lista è ORDINATA: gli host successivi al primo
-  // subentrano SOLO su errore di disponibilità (network/timeout/429/5xx).
-  // L'ADR 2026-09-08 prevedeva già questa evoluzione ("se servirà una seconda
-  // fonte, preferire un esploratore Esplora-compatible della community").
+  // l'esploratore della rete, affiancato da due mirror comunitari verificati
+  // live il 16/09/2026 (stesso tip e stesso saldo netto per lo stesso
+  // indirizzo). La lista è ORDINATA: gli host successivi al primo subentrano
+  // SOLO su errore di disponibilità (network/timeout/429/5xx/payload non
+  // valido). L'ADR 2026-09-08 prevedeva già questa evoluzione ("se servirà una
+  // seconda fonte, preferire un esploratore Esplora-compatible della community").
+  //
+  // PERCHÉ (29/12/2026): mempool.guide reindirizza (302) a
+  // mempool.lazarus-xbt.xyz con doppia barra (`//api/...`): le rotte API
+  // finiscono sulla SPA e rispondono 200 con HTML → l'app non poteva più
+  // leggere saldo/storico. Il nuovo dominio è la stessa chain (tip e saldi
+  // verificati live il 29/12 insieme ai due mirror) e serve l'API Esplora
+  // completa (letture, fee, POST /tx) con `Access-Control-Allow-Origin: *`.
   static const List<String> _kExplorerUrlsMainnet = <String>[
-    'https://mempool.guide/api',
+    'https://mempool.lazarus-xbt.xyz/api',
     'https://mempool.kilombino.com/api',
     'https://mempool.maveth.ca/api',
   ];
+  // PERCHÉ: testnet4 è STORICO (rete dismessa dall'app dal 31/08/2026) e il
+  // nuovo host non espone `/testnet4/api` → il vecchio host resta come unico
+  // riferimento storico, mai usato con `current = mainnet`.
   static const List<String> _kExplorerUrlsTestnet = <String>[
     'https://mempool.guide/testnet4/api',
   ];
@@ -156,8 +166,10 @@ class BitcoinNetworkConfig {
 
   // PERCHÉ: mempool.maveth.ca risponde 404 su POST /tx (verificato il
   // 2026-09-16) → non deve MAI ricevere una transazione da trasmettere.
+  // Il primario è lo stesso delle letture (POST /tx verificato il 29/12/2026:
+  // 400 su hex invalido, come l'esploratore storico).
   static const List<String> _kBroadcastUrlsMainnet = <String>[
-    'https://mempool.guide/api',
+    'https://mempool.lazarus-xbt.xyz/api',
     'https://mempool.kilombino.com/api',
   ];
 
@@ -171,8 +183,8 @@ class BitcoinNetworkConfig {
     }
   }
 
-  /// Host primario (mempool.guide): unica fonte quando l'utente disattiva i
-  /// mirror comunitari dalle Impostazioni.
+  /// Host primario (mempool.lazarus-xbt.xyz): unica fonte quando l'utente
+  /// disattiva i mirror comunitari dalle Impostazioni.
   static String get primaryExplorerApiBaseUrl => explorerApiBaseUrls.first;
 
   /// URL WEB dell'explorer per una transazione (link "verifica" nella UI).

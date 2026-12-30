@@ -8,7 +8,7 @@ import '../../../l10n/app_localizations.dart';
 // online, valutare il link esterno alla versione definitiva.
 //
 // Audit legale: testi riscritti per essere ACCURATI — le API terze sono
-// dichiarate (mempool.guide come primario dal 2026-09-08 + i due mirror
+// dichiarate (mempool.lazarus-xbt.xyz come primario dal 2026-09-08 + i due mirror
 // comunitari Esplora-compatibili usati SOLO in caso di indisponibilità dal
 // 2026-09-16), rimossa la clausola "reverse solicitation" (nozione MiFID
 // fuori contesto), aggiunto il disclaimer sulla natura sperimentale della

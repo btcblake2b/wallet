@@ -6,10 +6,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:btc_blake2b_wallet/core/config/bitcoin_network_config.dart';
 import 'package:btc_blake2b_wallet/core/models/transaction_record.dart';
 import 'package:btc_blake2b_wallet/core/services/bitcoin_service.dart';
 import 'package:btc_blake2b_wallet/core/services/explorer_api.dart';
 import 'package:btc_blake2b_wallet/core/services/explorer_mirrors.dart';
+import 'package:btc_blake2b_wallet/core/services/explorer_throttle.dart';
 import 'package:btc_blake2b_wallet/core/services/pending_send_registry.dart';
 
 class MockStorage extends Mock implements FlutterSecureStorage {}
@@ -43,6 +45,8 @@ void main() {
     PendingSendRegistry.resetForTest();
     // PERCHÉ: anche la politica dei mirror è di processo (default ON).
     ExplorerMirrors.resetForTest();
+    // PERCHÉ (30/12/2026): il backoff 429 è di processo → ogni test parte pulito.
+    ExplorerHostBackoff.reset();
   });
 
   group('BitcoinService - BIP39/BIP84 derivation (mainnet)', () {
@@ -182,14 +186,15 @@ void main() {
       );
     });
 
-    test('fetchAddressInfo usa mempool.guide come unica fonte (1 richiesta)',
+    test(
+        'fetchAddressInfo usa mempool.lazarus-xbt.xyz come unica fonte (1 richiesta)',
         () async {
       // PERCHÉ (2026-09-08): niente più backend personale — il saldo arriva
-      // da mempool.guide con UNA sola richiesta, senza doppio salto.
+      // da mempool.lazarus-xbt.xyz con UNA sola richiesta, senza doppio salto.
       var calls = 0;
       final mock = MockClient((request) async {
         calls++;
-        expect(request.url.host, equals('mempool.guide'));
+        expect(request.url.host, equals('mempool.lazarus-xbt.xyz'));
         return http.Response(
           jsonEncode({
             'chain_stats': {
@@ -1204,14 +1209,14 @@ void main() {
   });
 
   group('BitcoinService - failover Esplora (2026-09-16)', () {
-    // PERCHÉ: mempool.guide resta il primario; i mirror comunitari
+    // PERCHÉ: mempool.lazarus-xbt.xyz resta il primario; i mirror comunitari
     // (kilombino, maveth) subentrano SOLO su errore di disponibilità.
 
     test('fetchAddressInfo: primario 503 → saldo reale dal mirror', () async {
       final hostsHit = <String>[];
       final mock = MockClient((request) async {
         hostsHit.add(request.url.host);
-        if (request.url.host == 'mempool.guide') {
+        if (request.url.host == 'mempool.lazarus-xbt.xyz') {
           return http.Response('{"error":"node_unavailable"}', 503);
         }
         return http.Response(
@@ -1235,13 +1240,13 @@ void main() {
       final info = await service.fetchAddressInfo('bc1qtest');
 
       expect(info['balance'], equals(90000));
-      expect(hostsHit.first, equals('mempool.guide'));
+      expect(hostsHit.first, equals('mempool.lazarus-xbt.xyz'));
       expect(hostsHit.last, equals('mempool.kilombino.com'));
     });
 
     test('fetchUtxos: primario 503 su /utxo → UTXO dal mirror', () async {
       final mock = MockClient((request) async {
-        final isPrimary = request.url.host == 'mempool.guide';
+        final isPrimary = request.url.host == 'mempool.lazarus-xbt.xyz';
         if (request.url.path.endsWith('/utxo')) {
           if (isPrimary) {
             return http.Response('{"error":"node_unavailable"}', 503);
@@ -1277,10 +1282,111 @@ void main() {
       expect(utxos.first.valueSat, equals(5000));
     });
 
+    test('fetchUtxos: primario 200 con HTML (redirect portale) → failover',
+        () async {
+      // PERCHÉ (29/12/2026): un host che risponde 200 con una pagina HTML
+      // (redirect verso un portale/FAQ) NON è utilizzabile. Senza failover il
+      // JSON parse falliva su tutti i 40 indirizzi dello scan → circuit
+      // breaker aperto → "saldo non disponibile" all'apertura dell'app.
+      final primaryHost =
+          Uri.parse(BitcoinNetworkConfig.primaryExplorerApiBaseUrl).host;
+      final hostsHit = <String>[];
+      final mock = MockClient((request) async {
+        hostsHit.add(request.url.host);
+        if (request.url.path.endsWith('/utxo')) {
+          if (request.url.host == primaryHost) {
+            return http.Response(
+              '<!doctype html><html><body>FAQ</body></html>',
+              200,
+              headers: {'content-type': 'text/html; charset=utf-8'},
+            );
+          }
+          return http.Response(
+            jsonEncode([
+              {'txid': 'aabbccdd', 'vout': 0, 'value': 5000},
+            ]),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/tx/aabbccdd')) {
+          if (request.url.host == primaryHost) {
+            return http.Response('<!doctype html><html>FAQ</html>', 200);
+          }
+          return http.Response(
+            jsonEncode({
+              'vout': [
+                {
+                  'scriptpubkey': '0014abcd',
+                  'scriptpubkey_type': 'v0_p2wpkh',
+                  'scriptpubkey_address': 'bc1qtest',
+                },
+              ],
+            }),
+            200,
+          );
+        }
+        return http.Response('not found', 404);
+      });
+      final service = BitcoinService(client: mock);
+
+      final utxos = await service.fetchUtxos('bc1qtest', tipHeight: 100);
+
+      expect(utxos, hasLength(1));
+      expect(utxos.first.valueSat, equals(5000));
+      expect(hostsHit.first, equals(primaryHost));
+      expect(hostsHit, contains('mempool.kilombino.com'));
+    });
+
+    test('fetchTipHeight: primario 200 con HTML → tip dal mirror', () async {
+      final primaryHost =
+          Uri.parse(BitcoinNetworkConfig.primaryExplorerApiBaseUrl).host;
+      final mock = MockClient((request) async {
+        if (request.url.host == primaryHost) {
+          return http.Response('<!doctype html><html>FAQ</html>', 200);
+        }
+        return http.Response('988155', 200);
+      });
+      final service = BitcoinService(client: mock);
+
+      expect(await service.fetchTipHeight(), equals(988155));
+    });
+
+    test('429 dal primario → host in pausa, le richieste successive lo saltano',
+        () async {
+      // PERCHÉ (30/12/2026): lo scan fa decine di richieste in raffica; dopo
+      // il primo 429 il primario non va richiamato a ogni indirizzo.
+      final hostsHit = <String>[];
+      final mock = MockClient((request) async {
+        hostsHit.add(request.url.host);
+        if (request.url.host == 'mempool.lazarus-xbt.xyz') {
+          return http.Response('rate', 429);
+        }
+        if (request.url.path.endsWith('/utxo')) {
+          return http.Response('[]', 200);
+        }
+        return http.Response('not found', 404);
+      });
+      final service = BitcoinService(client: mock);
+
+      final first = await service.fetchUtxos('bc1qtest', tipHeight: 100);
+      final second = await service.fetchUtxos('bc1qtest', tipHeight: 100);
+
+      expect(first, isEmpty);
+      expect(second, isEmpty);
+      expect(
+        hostsHit,
+        equals([
+          'mempool.lazarus-xbt.xyz',
+          'mempool.kilombino.com',
+          'mempool.kilombino.com',
+        ]),
+      );
+    });
+
     test('fetchFeeEstimates: primario 500 → fee dal mirror (non i default)',
         () async {
       final mock = MockClient((request) async {
-        if (request.url.host == 'mempool.guide') {
+        if (request.url.host == 'mempool.lazarus-xbt.xyz') {
           return http.Response('error', 500);
         }
         return http.Response(
@@ -1305,7 +1411,7 @@ void main() {
       final mock = MockClient((request) async {
         if (request.method == 'POST') {
           posts.add(request.url.host);
-          if (request.url.host == 'mempool.guide') {
+          if (request.url.host == 'mempool.lazarus-xbt.xyz') {
             throw http.ClientException('connection reset');
           }
           return http.Response('f' * 64, 200);
@@ -1317,7 +1423,10 @@ void main() {
       final txid = await service.broadcastTransaction('deadbeef');
 
       expect(txid, equals('f' * 64));
-      expect(posts, equals(['mempool.guide', 'mempool.kilombino.com']));
+      expect(
+        posts,
+        equals(['mempool.lazarus-xbt.xyz', 'mempool.kilombino.com']),
+      );
       // PERCHÉ: maveth.ca non espone POST /tx → non va mai contattato.
       expect(posts.contains('mempool.maveth.ca'), isFalse);
     });
@@ -1341,7 +1450,7 @@ void main() {
       expect(posts, equals(1)); // una sola POST: esito definitivo
     });
 
-    // ── Interruttore "usa solo mempool.guide" (Impostazioni) ──
+    // ── Interruttore "usa solo mempool.lazarus-xbt.xyz" (Impostazioni) ──
 
     test('interruttore OFF: /utxo 503 sul primario → nessun mirror', () async {
       await _setMirrors(false);
@@ -1356,7 +1465,7 @@ void main() {
         service.fetchUtxos('bc1qtest', tipHeight: 100),
         throwsA(isA<Exception>()),
       );
-      expect(hostsHit, equals(['mempool.guide']));
+      expect(hostsHit, equals(['mempool.lazarus-xbt.xyz']));
     });
 
     test('interruttore OFF: broadcast senza mirror (una sola POST)', () async {
@@ -1375,7 +1484,7 @@ void main() {
         service.broadcastTransaction('deadbeef'),
         throwsA(isA<Exception>()),
       );
-      expect(posts, equals(['mempool.guide']));
+      expect(posts, equals(['mempool.lazarus-xbt.xyz']));
     });
   });
 }

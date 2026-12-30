@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/wallet_balance.dart';
 import 'explorer_mirrors.dart';
+import 'explorer_throttle.dart';
 
 /// User-Agent condiviso per le richieste all'API Esplora-compatibile.
 /// PERCHÉ: identificare client e contatto è buona prassi per API pubbliche:
@@ -14,7 +15,7 @@ import 'explorer_mirrors.dart';
 const String kExplorerUserAgent =
     'BtcBlake2bWallet (+https://btcblake2b.org; contact@btcblake2b.org)';
 
-/// Errore tipizzato del servizio API Esplora-compatibile (mempool.guide).
+/// Errore tipizzato del servizio API Esplora-compatibile della rete.
 ///
 /// [code] è un codice macchina stabile (rate_limited, node_unavailable,
 /// not_found, internal_error, timeout, network, bad_response, http_XXX);
@@ -38,7 +39,7 @@ class ApiException implements Exception {
 }
 
 /// Client per l'API Esplora-compatibile della rete bitcoin-blake2b
-/// (mempool.guide, mainnet dal 2026-08-31).
+/// (host in [BitcoinNetworkConfig.explorerApiBaseUrls], mainnet dal 2026-08-31).
 ///
 /// Formato risposta stile Esplora/Blockstream: `chain_stats` + `mempool_stats`
 /// con valori in satoshi. Tutti gli errori (HTTP != 200, timeout, rete, body
@@ -114,7 +115,7 @@ class ExplorerApi {
   /// // PERCHÉ: UNA sola richiesta per indirizzo, nessun doppio salto — un
   /// saldo 0 è un saldo reale (indirizzo vuoto) e viene ritornato com'è.
   Future<WalletBalance> addressBalance(String address) async {
-    final data = await _getJson('address/$address');
+    final data = await _getJson('address/$address', accept: _isJsonObject);
     if (data is! Map<String, dynamic>) {
       throw const ApiException(
         'bad_response',
@@ -133,7 +134,7 @@ class ExplorerApi {
   /// `{"txid": "...", "status": {"confirmed": bool, "block_height": int,
   /// "block_hash": str}}`. Ritorna `null` se il body non è un oggetto JSON.
   Future<TxStatus?> txStatus(String txid) async {
-    final data = await _getJson('tx/$txid');
+    final data = await _getJson('tx/$txid', accept: _isJsonObject);
     if (data is! Map<String, dynamic>) return null;
     return TxStatus.fromMap(data);
   }
@@ -141,11 +142,11 @@ class ExplorerApi {
   /// Altezza del blocco tip della chain.
   ///
   /// GET {base}/blocks/tip/height → 969878
-  /// // PERCHÉ (verificato 2026-09-08): mempool.guide risponde con un int JSON
-  /// puro su /blocks/tip/height; lo stile Esplora /blocks/tip-height ritorna
-  /// invece una LISTA di blocchi → non compatibile con il parsing int.
+  /// // PERCHÉ (verificato 2026-09-08): l'esploratore primario risponde con un
+  /// int JSON puro su /blocks/tip/height; lo stile Esplora /blocks/tip-height
+  /// ritorna invece una LISTA di blocchi → non compatibile con il parsing int.
   Future<int> tipHeight() async {
-    final body = await _getString('blocks/tip/height');
+    final body = await _getString('blocks/tip/height', accept: _isWholeNumber);
     // PERCHÉ: il servizio risponde con un int JSON puro; se il parsing
     // fallisce è una risposta malformata → ApiException bad_response.
     final parsed = int.tryParse(body.trim());
@@ -159,7 +160,7 @@ class ExplorerApi {
   }
 
   /// Saldo in formato Map (chain+mempool) — compatibilità con
-  /// `BitcoinService.fetchAddressInfo` (unica fonte: mempool.guide).
+  /// `BitcoinService.fetchAddressInfo` (fonte: esploratore primario).
   ///
   /// PERCHÉ: NON cambio il tipo di ritorno: `BitcoinService` e i suoi test
   /// consumano la Map; su errore [ApiException] si propaga al chiamante, che
@@ -171,8 +172,11 @@ class ExplorerApi {
 
   // ── Interni ──────────────────────────────────────────────────────────────
 
-  Future<dynamic> _getJson(String path) async {
-    final body = await _getString(path);
+  Future<dynamic> _getJson(
+    String path, {
+    bool Function(String body)? accept,
+  }) async {
+    final body = await _getString(path, accept: accept);
     try {
       return jsonDecode(body);
     } on FormatException {
@@ -183,25 +187,52 @@ class ExplorerApi {
     }
   }
 
+  /// Payload atteso da `/address` e `/tx`: oggetto JSON.
+  ///
+  /// // PERCHÉ (29/12/2026): un host può rispondere 200 con HTML (redirect a un
+  /// // portale/FAQ): senza questo controllo il body veniva accettato e il
+  /// // parse falliva con `bad_response` SENZA provare i mirror.
+  static bool _isJsonObject(String body) {
+    try {
+      return jsonDecode(body) is Map<String, dynamic>;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  /// Payload atteso da `/blocks/tip/height`: intero puro (anche con spazi).
+  static bool _isWholeNumber(String body) => int.tryParse(body.trim()) != null;
+
   /// GET su [path] con failover fra gli host Esplora configurati.
   ///
   /// Si parte dall'host sticky ([_activeBaseUrl]) e si prosegue con gli altri
   /// SOLO se l'errore è di disponibilità ([_isFailoverWorthy]). Il retry con
   /// backoff resta sull'host primario ([maxAttempts]); i mirror tentano una
   /// volta sola, con timeout ridotto.
-  Future<String> _getString(String path) async {
+  ///
+  /// [accept] valida il body di un 200: se il payload non è quello atteso
+  /// (es. HTML invece di JSON) l'host è considerato non disponibile → si passa
+  /// al successivo. Se NESSUN host risponde con un payload valido si restituisce
+  /// l'ultimo body ricevuto, così il chiamante lancia `bad_response` come prima.
+  Future<String> _getString(
+    String path, {
+    bool Function(String body)? accept,
+  }) async {
     // FLOW: Lettura on-chain con failover Esplora
     // PERCHÉ: se l'utente ha disattivato i mirror dopo un failover, l'host
     // sticky non è più permesso → si torna al primario da questa richiesta.
     if (!baseUrls.contains(_activeBaseUrl)) {
       _activeBaseUrl = baseUrls.first;
     }
-    // STEP: 1 — ordine host: sticky per primo, poi gli altri della lista.
-    final ordered = <String>[
+    // STEP: 1 — ordine host: sticky per primo, poi gli altri della lista;
+    // gli host in pausa (429 recente, vedi ExplorerHostBackoff) finiscono in
+    // coda così le richieste in raffica vanno subito agli host sani.
+    final ordered = ExplorerHostBackoff.order(<String>[
       _activeBaseUrl,
       ...baseUrls.where((h) => h != _activeBaseUrl),
-    ];
+    ]);
     ApiException? reportedError;
+    String? reportedInvalidBody;
 
     for (var hostIndex = 0; hostIndex < ordered.length; hostIndex++) {
       final host = ordered[hostIndex];
@@ -216,9 +247,14 @@ class ExplorerApi {
         final isLast = attempt == attempts;
         http.Response response;
         try {
-          response = await _client
-              .get(Uri.parse('$host/$path'), headers: _headers)
-              .timeout(isCurrentHost ? timeout : hostTimeout);
+          // PERCHÉ: gate di concorrenza — evita raffiche di decine di GET
+          // (scan indirizzi, storico, schermata Indirizzi) che fanno scattare
+          // il rate limit dell'host primario.
+          response = await ExplorerRequestGate.run(
+            () => _client
+                .get(Uri.parse('$host/$path'), headers: _headers)
+                .timeout(isCurrentHost ? timeout : hostTimeout),
+          );
         } on TimeoutException {
           reportedError ??= const ApiException(
             'timeout',
@@ -229,13 +265,17 @@ class ExplorerApi {
             continue;
           }
           break; // host esaurito → failover
-        } on http.ClientException {
-          // PERCHÉ: copre SocketException/network su tutte le piattaforme
-          // (incluso web, dove dart:io non è disponibile).
+        } on Exception catch (e) {
+          // PERCHÉ (29/12/2026): NON solo http.ClientException — su IO un
+          // handshake TLS fallito è HandshakeException (SocketException/
+          // HttpException sono avvolti da ClientException, il TLS no) e usciva
+          // dal loop senza provare il mirror. Qualunque errore di trasporto
+          // (web incluso, dove dart:io non esiste) rende l'host indisponibile.
           reportedError ??= const ApiException(
             'network',
             'Rete non disponibile',
           );
+          debugPrint('[ExplorerApi] errore di trasporto su $host: $e');
           if (!isLast) {
             await _waitBeforeRetry(attempt);
             continue;
@@ -244,12 +284,27 @@ class ExplorerApi {
         }
 
         if (response.statusCode == 200) {
-          // STEP: 3 — host sticky: le richieste successive restano qui.
-          if (!isCurrentHost) {
-            debugPrint('[ExplorerApi] failover attivo su $host');
-            _activeBaseUrl = host;
+          if (accept == null || accept(response.body)) {
+            // STEP: 3 — host sticky: le richieste successive restano qui.
+            if (!isCurrentHost) {
+              debugPrint('[ExplorerApi] failover attivo su $host');
+              _activeBaseUrl = host;
+            }
+            return response.body;
           }
-          return response.body;
+          // PERCHÉ (29/12/2026): 200 con payload inatteso (es. pagina HTML di
+          // un redirect/portale) = host NON utilizzabile. Si passa al
+          // successivo senza retry (il body non cambia ritentando lo stesso
+          // host) e senza marcare lo sticky.
+          debugPrint(
+            '[ExplorerApi] 200 non valido da $host (/$path) → failover',
+          );
+          reportedInvalidBody ??= response.body;
+          reportedError ??= const ApiException(
+            'bad_response',
+            'Risposta non valida dal servizio',
+          );
+          break; // host esaurito → failover
         }
 
         final error = _mapHttpError(response.statusCode);
@@ -257,6 +312,15 @@ class ExplorerApi {
         // PERCHÉ: 404 e bad_response sono RISPOSTE VALIDE (es. tx sconosciuta):
         // si propagano subito, senza failover, per non mascherarne l'esito.
         if (!_isFailoverWorthy(error)) throw error;
+        // PERCHÉ (30/12/2026): sul 429 l'host va in pausa (Retry-After se
+        // presente): le prossime richieste lo mettono in coda.
+        if (error.isRateLimited) {
+          ExplorerHostBackoff.markRateLimited(
+            host,
+            retryAfter: response.headers['retry-after'],
+          );
+          debugPrint('[ExplorerApi] 429 da $host → host in pausa');
+        }
         if (!isLast && _isRetryable(response.statusCode)) {
           // PERCHÉ: Retry-After (429) ha priorità quando il servizio lo indica.
           await _waitBeforeRetry(
@@ -269,15 +333,19 @@ class ExplorerApi {
       }
     }
 
-    // PERCHÉ: si rilancia l'errore del PRIMO host tentato (di norma il
-    // primario): codici e messaggi mappati dalla UI restano quelli storici.
+    // PERCHÉ: se un host ha risposto 200 con un payload inatteso si restituisce
+    // quel body (il chiamante lo parsa → `bad_response`, come prima); solo se
+    // nessun host ha risposto affatto si rilancia l'errore del PRIMO host
+    // tentato: codici e messaggi mappati dalla UI restano quelli storici.
+    if (reportedInvalidBody != null) return reportedInvalidBody;
     throw reportedError ??
         const ApiException('internal_error', 'Tentativi di lettura esauriti');
   }
 
   /// True se l'errore giustifica il passaggio a un altro host Esplora.
-  /// PERCHÉ: solo indisponibilità — `not_found` e `bad_response` sono esiti
-  /// legittimi della richiesta e non vanno ritentati altrove.
+  /// PERCHÉ: solo indisponibilità — `not_found` è una risposta valida della
+  /// richiesta (risorsa assente) e non va ritentata altrove. Il 200 con payload
+  /// inatteso non passa da qui: è gestito in `_getString` tramite `accept`.
   static bool _isFailoverWorthy(ApiException e) =>
       e.isNetworkError || e.isRateLimited || e.isServiceUnavailable;
 

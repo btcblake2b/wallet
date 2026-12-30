@@ -6,7 +6,7 @@ import 'package:btc_blake2b_wallet/core/services/explorer_mirrors.dart';
 
 class MockStorage extends Mock implements FlutterSecureStorage {}
 
-/// PERCHÉ (2026-09-16): la scelta "usa solo mempool.guide" è una preferenza di
+/// PERCHÉ (2026-09-16): la scelta "usa solo mempool.lazarus-xbt.xyz" è una preferenza di
 /// processo (il BitcoinService del bootstrap vive tutta la sessione) e va
 /// letta dal layer rete a ogni richiesta.
 void main() {
@@ -25,7 +25,10 @@ void main() {
 
       expect(mirrors.enabled, isTrue);
       expect(mirrors.readHosts, hasLength(3));
-      expect(mirrors.readHosts.first, equals('https://mempool.guide/api'));
+      expect(
+        mirrors.readHosts.first,
+        equals('https://mempool.lazarus-xbt.xyz/api'),
+      );
       expect(mirrors.broadcastHosts, hasLength(2));
     });
 
@@ -37,8 +40,14 @@ void main() {
       await mirrors.init();
 
       expect(mirrors.enabled, isFalse);
-      expect(mirrors.readHosts, equals(['https://mempool.guide/api']));
-      expect(mirrors.broadcastHosts, equals(['https://mempool.guide/api']));
+      expect(
+        mirrors.readHosts,
+        equals(['https://mempool.lazarus-xbt.xyz/api']),
+      );
+      expect(
+        mirrors.broadcastHosts,
+        equals(['https://mempool.lazarus-xbt.xyz/api']),
+      );
     });
 
     test('init: storage vuoto → resta ON (default)', () async {
@@ -76,7 +85,10 @@ void main() {
       await mirrors.setEnabled(false);
 
       expect(mirrors.enabled, isFalse);
-      expect(mirrors.readHosts, equals(['https://mempool.guide/api']));
+      expect(
+        mirrors.readHosts,
+        equals(['https://mempool.lazarus-xbt.xyz/api']),
+      );
       expect(notifications, equals(1));
       verify(
         () => storage.write(key: 'explorer_mirrors_enabled', value: 'false'),

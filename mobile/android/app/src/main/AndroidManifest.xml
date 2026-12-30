@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.btcblake2b.wallet">
   <!-- PERCHÉ (audit R1): la release interroga i servizi Esplora della rete
-       blake2b (mempool.guide primario + mirror comunitari di fallback) per
+       blake2b (mempool.lazarus-xbt.xyz primario + mirror comunitari di fallback) per
        saldo, fee e broadcast. Senza INTERNET nel manifest principale l'APK
        release non ha rete (era dichiarato solo in debug/profile). -->
   <uses-permission android:name="android.permission.INTERNET"/>

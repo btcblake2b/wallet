@@ -152,7 +152,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get settingsExplorerMirrorsDesc =>
-      'Jos mempool.guide ei vastaa, sovellus kysyy kahta yhteisön peilipalvelinta. Poista käytöstä, jos haluat käyttää vain mempool.guide-palvelua.';
+      'Jos mempool.lazarus-xbt.xyz ei vastaa, sovellus kysyy kahta yhteisön peilipalvelinta. Poista käytöstä, jos haluat käyttää vain mempool.lazarus-xbt.xyz-palvelua.';
 
   @override
   String get settingsSectionInterface => 'Käyttöliittymä';
@@ -283,7 +283,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get infoPrivacyBasicsBody =>
-      'Jokainen \'Vastaanota\' luo uuden osoitteen: saman osoitteen käyttö yhdistää maksusi. Sovelluksessa ei ole tiliä eikä telemetriaa, ja ketjutiedot haetaan julkisesta API:sta (mempool.guide), joka näkee IP-osoitteesi. Parhaaseen yksityisyyteen: VPN tai oma solmu, äläkä koskaan julkaise xpub-avaintasi.';
+      'Jokainen \'Vastaanota\' luo uuden osoitteen: saman osoitteen käyttö yhdistää maksusi. Sovelluksessa ei ole tiliä eikä telemetriaa, ja ketjutiedot haetaan julkisesta API:sta (mempool.lazarus-xbt.xyz), joka näkee IP-osoitteesi. Parhaaseen yksityisyyteen: VPN tai oma solmu, äläkä koskaan julkaise xpub-avaintasi.';
 
   @override
   String get infoCoinControlTitle => 'Coin control (UTXO-valinta)';
@@ -881,7 +881,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'Tämä tietosuojakäytäntö on väliaikainen, ja se korvataan lopullisella versiolla, joka julkaistaan virallisella verkkosivustolla, kun se on saatavilla.\n\n1) LAITTEELLA OLEVAT TIEDOT. Sovellus ei vaadi tiliä eikä tallenna henkilötietoja tekijän palvelimille. Salattu siemenlause (AES-256-GCM), asetukset ja suostumukset pysyvät VAIN laitteellasi.\n\n2) KOLMANSILLE OSAPUOLILLE TOIMINTAA VARTEN LÄHETETTÄVÄT TIEDOT. Saldon ja maksujen näyttämiseksi sovellus kysyy julkisia kolmansien osapuolten rajapintoja:\n• mempool.guide (lohkoketjuselain).\n• Jos mempool.guide ei ole saatavilla, sovellus voi kysyä kahta yhteisön ylläpitämää Esplora-yhteensopivaa peilipalvelinta (mempool.kilombino.com, mempool.maveth.ca). Tämän voi poistaa käytöstä asetuksissa.\n• Jos otat automaattisen hinnan käyttöön asetuksissa, sovellus lukee XBT/USDT-hinnan pyynnöstä osoitteesta api.nonkyc.io (NonKYC). Jos valuuttasi ei ole USD, sovellus lukee myös USDT-kurssit osoitteesta api.coinbase.com. Molemmat voi poistaa käytöstä asetuksissa.\nJokaisessa pyynnössä lähetetään IP-osoitteesi ja kysytyn lompakon julkinen osoite. Yksityisiä avaimia ja siemenlausetta EI KOSKAAN lähetetä.\n\n3) EI SEURANTAA. Ei analytiikkaa, ei mainontaa, ei evästeitä sovelluksen sisällä.\n\n4) OIKEUDET (GDPR, 13-14 art.). Sinulla on oikeus saada pääsy tietoihin sekä oikeus oikaisuun, poistamiseen ja vastustamiseen kirjoittamalla rekisterinpitäjälle: $holder — $email. Koska emme säilytä henkilötietoja, nämä oikeudet ovat suurelta osin jo taattuja sillä, että tiedot pysyvät laitteellasi.';
+    return 'Tämä tietosuojakäytäntö on väliaikainen, ja se korvataan lopullisella versiolla, joka julkaistaan virallisella verkkosivustolla, kun se on saatavilla.\n\n1) LAITTEELLA OLEVAT TIEDOT. Sovellus ei vaadi tiliä eikä tallenna henkilötietoja tekijän palvelimille. Salattu siemenlause (AES-256-GCM), asetukset ja suostumukset pysyvät VAIN laitteellasi.\n\n2) KOLMANSILLE OSAPUOLILLE TOIMINTAA VARTEN LÄHETETTÄVÄT TIEDOT. Saldon ja maksujen näyttämiseksi sovellus kysyy julkisia kolmansien osapuolten rajapintoja:\n• mempool.lazarus-xbt.xyz (lohkoketjuselain).\n• Jos mempool.lazarus-xbt.xyz ei ole saatavilla, sovellus voi kysyä kahta yhteisön ylläpitämää Esplora-yhteensopivaa peilipalvelinta (mempool.kilombino.com, mempool.maveth.ca). Tämän voi poistaa käytöstä asetuksissa.\n• Jos otat automaattisen hinnan käyttöön asetuksissa, sovellus lukee XBT/USDT-hinnan pyynnöstä osoitteesta api.nonkyc.io (NonKYC). Jos valuuttasi ei ole USD, sovellus lukee myös USDT-kurssit osoitteesta api.coinbase.com. Molemmat voi poistaa käytöstä asetuksissa.\nJokaisessa pyynnössä lähetetään IP-osoitteesi ja kysytyn lompakon julkinen osoite. Yksityisiä avaimia ja siemenlausetta EI KOSKAAN lähetetä.\n\n3) EI SEURANTAA. Ei analytiikkaa, ei mainontaa, ei evästeitä sovelluksen sisällä.\n\n4) OIKEUDET (GDPR, 13-14 art.). Sinulla on oikeus saada pääsy tietoihin sekä oikeus oikaisuun, poistamiseen ja vastustamiseen kirjoittamalla rekisterinpitäjälle: $holder — $email. Koska emme säilytä henkilötietoja, nämä oikeudet ovat suurelta osin jo taattuja sillä, että tiedot pysyvät laitteellasi.';
   }
 
   @override
@@ -2718,7 +2718,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get webVaultNoticeBody =>
-      'Täällä salattu seed tallennetaan selaimeen (localStorage, varmuuskopio IndexedDB:ssä) ja avain on kääritty salasanallasi. Holvi lukittuu 10 minuutin käyttämättömyyden jälkeen ja kun sivu piilotetaan, mutta sivulla holvin ollessa auki suoritettava koodi voi lukea avaimet: selain ei voi suojautua siltä. Käytä todellisille summille Android-sovellusta, jossa avaimet pysyvät järjestelmän avainnipussa.';
+      'Täällä salattu seed tallennetaan selaimeen (localStorage, varmuuskopio IndexedDB:ssä) ja avain on kääritty salasanallasi. Holvi lukittuu 10 minuutin käyttämättömyyden jälkeen ja kun sivu piilotetaan, mutta sivulla holvin ollessa auki suoritettava koodi voi lukea avaimet: selain ei voi suojautua siltä. Käytä todellisille summille Android-sovellusta, jossa avaimet pysyvät järjestelmän avainnipussa. Sivuston tietojen poistaminen selaimesta (tai sovelluksen poisto tietoineen) poistaa myös lompakon: säilytä 12/24 sanan varmuuskopiosi.';
 
   @override
   String get webVaultNoticeDownload => 'Hanki Android-sovellus';

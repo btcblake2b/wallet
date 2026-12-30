@@ -11,7 +11,7 @@ import 'dart:io';
 ///   "runeFile": "/home/filippo/.lightning/swap-rune",
 ///   "providerKeyFile": "/home/filippo/swap/provider.key",
 ///   "storeFile": "/home/filippo/swap/swap-store.json",
-///   "chain": {"esploraUrl": "https://mempool.guide/api"},
+///   "chain": {"esploraUrl": "https://mempool.lazarus-xbt.xyz/api"},
 ///   "limits": {"minSats": 5000, "maxSats": 250000, "liquidityReservePpm": 200000},
 ///   "allowedClientPubkeys": ["<hex 64 del client autorizzato>"],
 ///   "allowAnyClient": false,

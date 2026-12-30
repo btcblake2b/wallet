@@ -152,7 +152,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsExplorerMirrorsDesc =>
-      'Wenn mempool.guide nicht antwortet, fragt die App zwei Community-Mirror ab. Deaktivieren, um nur mempool.guide zu verwenden.';
+      'Wenn mempool.lazarus-xbt.xyz nicht antwortet, fragt die App zwei Community-Mirror ab. Deaktivieren, um nur mempool.lazarus-xbt.xyz zu verwenden.';
 
   @override
   String get settingsSectionInterface => 'Oberfläche';
@@ -283,7 +283,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get infoPrivacyBasicsBody =>
-      'Jedes \'Empfangen\' erzeugt eine neue Adresse: Wiederverwendung verknüpft deine Zahlungen. Die App hat kein Konto und keine Telemetrie und fragt eine öffentliche API (mempool.guide) nach On-Chain-Daten — diese API sieht deine IP. Für maximale Privatsphäre: VPN oder eigener Node, und niemals den xpub veröffentlichen.';
+      'Jedes \'Empfangen\' erzeugt eine neue Adresse: Wiederverwendung verknüpft deine Zahlungen. Die App hat kein Konto und keine Telemetrie und fragt eine öffentliche API (mempool.lazarus-xbt.xyz) nach On-Chain-Daten — diese API sieht deine IP. Für maximale Privatsphäre: VPN oder eigener Node, und niemals den xpub veröffentlichen.';
 
   @override
   String get infoCoinControlTitle => 'Coin Control (UTXO-Auswahl)';
@@ -882,7 +882,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'Diese Datenschutzerklärung ist vorläufig und wird durch die endgültige Fassung ersetzt, die auf der offiziellen Website veröffentlicht wird, sobald sie verfügbar ist.\n\n1) DATEN AUF DEM GERÄT. Die App erfordert kein Konto und speichert keine personenbezogenen Daten auf Servern des Autors. Verschlüsselte Seed (AES-256-GCM), Einstellungen und Einwilligungen bleiben NUR auf Ihrem Gerät.\n\n2) AN DRITTE ÜBERTRAGENE DATEN FÜR DEN BETRIEB. Zur Anzeige von Guthaben und Gebühren fragt die App öffentliche APIs von Dritten ab:\n• mempool.guide (Blockchain-Explorer).\n• Ist mempool.guide nicht verfügbar, kann die App zwei Esplora-kompatible Community-Mirror abfragen (mempool.kilombino.com, mempool.maveth.ca). Diese Option lässt sich in den Einstellungen deaktivieren.\n• Wenn Sie den automatischen Preis in den Einstellungen aktivieren, liest die App auf Anfrage den XBT/USDT-Preis von api.nonkyc.io (NonKYC). Ist Ihre Währung nicht USD, liest die App zusätzlich die USDT-Kurse von api.coinbase.com. Beides lässt sich in den Einstellungen deaktivieren.\nBei jeder Anfrage werden Ihre IP-Adresse und die öffentliche Adresse des abgefragten Wallets übertragen. Private Schlüssel und die Seed werden NIE übertragen.\n\n3) KEINE TRACKER. Keine Analyse, keine Werbung, keine Cookies innerhalb der App.\n\n4) RECHTE (GDPR Art. 13-14). Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerspruch, indem Sie an den Verantwortlichen schreiben: $holder — $email. Da wir keine personenbezogenen Daten speichern, sind diese Rechte weitgehend bereits dadurch gewährleistet, dass die Daten auf Ihrem Gerät bleiben.';
+    return 'Diese Datenschutzerklärung ist vorläufig und wird durch die endgültige Fassung ersetzt, die auf der offiziellen Website veröffentlicht wird, sobald sie verfügbar ist.\n\n1) DATEN AUF DEM GERÄT. Die App erfordert kein Konto und speichert keine personenbezogenen Daten auf Servern des Autors. Verschlüsselte Seed (AES-256-GCM), Einstellungen und Einwilligungen bleiben NUR auf Ihrem Gerät.\n\n2) AN DRITTE ÜBERTRAGENE DATEN FÜR DEN BETRIEB. Zur Anzeige von Guthaben und Gebühren fragt die App öffentliche APIs von Dritten ab:\n• mempool.lazarus-xbt.xyz (Blockchain-Explorer).\n• Ist mempool.lazarus-xbt.xyz nicht verfügbar, kann die App zwei Esplora-kompatible Community-Mirror abfragen (mempool.kilombino.com, mempool.maveth.ca). Diese Option lässt sich in den Einstellungen deaktivieren.\n• Wenn Sie den automatischen Preis in den Einstellungen aktivieren, liest die App auf Anfrage den XBT/USDT-Preis von api.nonkyc.io (NonKYC). Ist Ihre Währung nicht USD, liest die App zusätzlich die USDT-Kurse von api.coinbase.com. Beides lässt sich in den Einstellungen deaktivieren.\nBei jeder Anfrage werden Ihre IP-Adresse und die öffentliche Adresse des abgefragten Wallets übertragen. Private Schlüssel und die Seed werden NIE übertragen.\n\n3) KEINE TRACKER. Keine Analyse, keine Werbung, keine Cookies innerhalb der App.\n\n4) RECHTE (GDPR Art. 13-14). Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerspruch, indem Sie an den Verantwortlichen schreiben: $holder — $email. Da wir keine personenbezogenen Daten speichern, sind diese Rechte weitgehend bereits dadurch gewährleistet, dass die Daten auf Ihrem Gerät bleiben.';
   }
 
   @override
@@ -2726,7 +2726,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get webVaultNoticeBody =>
-      'Hier wird der verschlüsselte Seed im Browser gespeichert (localStorage, mit IndexedDB-Sicherung) und der Schlüssel ist mit deinem Passwort umhüllt. Der Tresor sperrt nach 10 Minuten Inaktivität und wenn die Seite verborgen wird — aber Code, der während der Entsperrung auf der Seite läuft, könnte die Schlüssel lesen: dagegen kann sich der Browser nicht schützen. Für echte Beträge nutze die Android-App, wo die Schlüssel im System-Keyring bleiben.';
+      'Hier wird der verschlüsselte Seed im Browser gespeichert (localStorage, mit IndexedDB-Sicherung) und der Schlüssel ist mit deinem Passwort umhüllt. Der Tresor sperrt nach 10 Minuten Inaktivität und wenn die Seite verborgen wird — aber Code, der während der Entsperrung auf der Seite läuft, könnte die Schlüssel lesen: dagegen kann sich der Browser nicht schützen. Für echte Beträge nutze die Android-App, wo die Schlüssel im System-Keyring bleiben. Das Löschen der Website-Daten im Browser (oder das Deinstallieren der App samt Daten) löscht auch das Wallet: Bewahre deine 12/24-Wörter-Sicherung auf.';
 
   @override
   String get webVaultNoticeDownload => 'Android-App holen';

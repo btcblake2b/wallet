@@ -31,6 +31,11 @@ void main() {
       find.textContaining('localStorage'),
       findsOneWidget,
     );
+    // Deve dire anche che cancellare i dati del browser cancella il wallet.
+    expect(
+      find.textContaining('deletes the wallet too'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('dominio ufficiale → origine mostrata come verificata',

@@ -41,11 +41,11 @@ class SettingsScreen extends StatefulWidget {
   final WalletRepository walletRepository;
 
   /// True = l'interruttore dei mirror Esplora non viene mostrato.
-  /// PERCHÉ (web): dal browser il primario `mempool.guide` è CORS-bloccato,
-  /// quindi i mirror sono l'unica via di rete (vedi
-  /// `ExplorerMirrors.webMirrorsRequired`) e una preferenza OFF non avrebbe
-  /// senso: mostrarla permetterebbe di lasciare l'app senza rete e senza
-  /// rimedio dalla UI. Parametro iniettabile perché nei test `kIsWeb` è false.
+  /// PERCHÉ (web): sul browser i mirror restano sempre attivi (vedi
+  /// `ExplorerMirrors.webMirrorsRequired`): una preferenza OFF lascerebbe
+  /// l'app senza rete se il primario smettesse di rispondere (o di mandare
+  /// header CORS, come accadeva col vecchio host) e senza rimedio dalla UI.
+  /// Parametro iniettabile perché nei test `kIsWeb` è false.
   final bool hideExplorerMirrors;
 
   @override
@@ -212,7 +212,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Attiva/disattiva il fallback sui mirror Esplora comunitari.
-  /// PERCHÉ: OFF = una sola fonte (mempool.guide) per letture e broadcast —
+  /// PERCHÉ: OFF = una sola fonte (mempool.lazarus-xbt.xyz) per letture e broadcast —
   /// nessun dato dell'utente inviato ai mirror.
   Future<void> _toggleExplorerMirrors(bool value) async {
     await ExplorerMirrors.instance.setEnabled(value);

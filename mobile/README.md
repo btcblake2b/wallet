@@ -9,7 +9,7 @@
 - ✅ Create wallet (BIP39 + BIP32/BIP84, seed encrypted AES-GCM in secure storage)
 - ✅ Import wallet from seed phrase
 - ✅ Receive (QR + address) / Send (build & sign tx, fee estimate, broadcast)
-- ✅ Balance and transactions (Esplora-compatible API: `mempool.guide`, with automatic failover to two community mirrors — `mempool.kilombino.com`, `mempool.maveth.ca`)
+- ✅ Balance and transactions (Esplora-compatible API: `mempool.lazarus-xbt.xyz`, with automatic failover to two community mirrors — `mempool.kilombino.com`, `mempool.maveth.ca`)
 - ✅ Unlock with biometrics / password (web)
 - ✅ Message signing and verification
 - ✅ Lightning (experimental): control of a remote blake2b node via NWC/NCC — see the [main README](../README.md) for the connection string
@@ -45,7 +45,7 @@ mobile/
 ## bitcoin-blake2b network (mainnet)
 
 - **Addresses/keys/signatures unchanged** compared to Bitcoin: mainnet prefixes (`bc1...`, `xpub`, coin_type `0'`).
-- **API**: `https://mempool.guide/api` (Esplora-compatible format).
+- **API**: `https://mempool.lazarus-xbt.xyz/api` (Esplora-compatible format).
 - Configuration centralized in `lib/core/config/bitcoin_network_config.dart`.
 
 ## Setup
@@ -141,11 +141,13 @@ From the repo root (uses `wrangler`, already required for the showcase deploy):
   than an OS keyring. The CSP allows only the allowlisted swap relay
   (`wss://relay.primal.net`, see `kWebAllowedSwapRelays` in
   `core/services/swap/swap_web_policy.dart`), not any `wss:` host.
-- `mempool.guide` does not expose CORS to browsers, so reads and broadcasts
-  fail over to the community mirror (`mempool.kilombino.com`) — keep the
-  fallback-explorer setting ON (default) while testing.
+- The primary explorer (`mempool.lazarus-xbt.xyz`) sends
+  `Access-Control-Allow-Origin: *` (verified 29/12/2026), so the web app can use
+  it directly; if it is unavailable, reads and broadcasts fail over to the
+  community mirrors (`mempool.kilombino.com`, `mempool.maveth.ca`). On the web
+  the fallback-explorer setting is forced ON (toggle hidden).
 
 ## Security and privacy note
 
 - The bitcoin-blake2b network is a **network separate from Bitcoin** with limited hashrate and **no replay protection**: transactions can be reorganized or not recognized. The fork's currency may have no market value. Use small amounts only.
-- **Privacy**: no personal data is stored on author-operated servers (seed encrypted on the device only). For balance and fees the app queries a single third-party API (mempool.guide) to which the IP and the queried public address are transmitted. **No fiat countervalue**: the blake2b network has no recognized market price. Details in the in-app Privacy Policy (Legal Info screen).
+- **Privacy**: no personal data is stored on author-operated servers (seed encrypted on the device only). For balance and fees the app queries a single third-party API (mempool.lazarus-xbt.xyz) to which the IP and the queried public address are transmitted. **No fiat countervalue**: the blake2b network has no recognized market price. Details in the in-app Privacy Policy (Legal Info screen).

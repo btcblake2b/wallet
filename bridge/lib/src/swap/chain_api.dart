@@ -75,7 +75,7 @@ class ChainApiException implements Exception {
   String toString() => message;
 }
 
-/// Client Esplora (mempool.guide): default del PoC per il watch degli
+/// Client Esplora (mempool.lazarus-xbt.xyz): default del PoC per il watch degli
 /// indirizzi HTLC.
 ///
 /// PERCHÉ (Blueprint §1.6): il nodo bitcoind locale non ha indice indirizzi →

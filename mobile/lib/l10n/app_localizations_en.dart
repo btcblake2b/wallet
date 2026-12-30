@@ -152,7 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsExplorerMirrorsDesc =>
-      'If mempool.guide does not respond, the app queries two community mirrors. Turn off to use mempool.guide only.';
+      'If mempool.lazarus-xbt.xyz does not respond, the app queries two community mirrors. Turn off to use mempool.lazarus-xbt.xyz only.';
 
   @override
   String get settingsSectionInterface => 'Interface';
@@ -283,7 +283,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get infoPrivacyBasicsBody =>
-      'Every \'Receive\' creates a new address: reusing one links your payments together. The app has no account and no telemetry, and asks a public API (mempool.guide) for on-chain data — that API sees your IP. For maximum privacy use a VPN or your own node, and never publish your xpub.';
+      'Every \'Receive\' creates a new address: reusing one links your payments together. The app has no account and no telemetry, and asks a public API (mempool.lazarus-xbt.xyz) for on-chain data — that API sees your IP. For maximum privacy use a VPN or your own node, and never publish your xpub.';
 
   @override
   String get infoCoinControlTitle => 'Coin control (UTXO selection)';
@@ -880,7 +880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return 'This Privacy Policy is provisional and will be replaced by the final version published on the official website when available.\n\n1) DATA ON YOUR DEVICE. The app does not require an account and does not store personal data on servers operated by the author. The encrypted seed (AES-256-GCM), preferences and consents remain ONLY on your device.\n\n2) DATA SENT TO THIRD PARTIES FOR OPERATION. To display balance and fees the app queries public third-party APIs:\n• mempool.guide (blockchain explorer).\n• If mempool.guide is unavailable, the app may query two community Esplora-compatible mirrors (mempool.kilombino.com, mempool.maveth.ca). This can be turned off in Settings.\n• If you enable the automatic price in Settings, the app reads the XBT/USDT price from api.nonkyc.io (NonKYC) on demand. If your value currency is not USD, the app also reads the USDT exchange rates from api.coinbase.com. Both can be turned off in Settings.\nEach request transmits your IP address and the public address of the queried wallet. Private keys and the seed are NEVER transmitted.\n\n3) NO TRACKERS. No analytics, no advertising, no cookies inside the app.\n\n4) RIGHTS (GDPR arts. 13-14). You have the right of access, rectification, erasure and objection by writing to the data controller: $holder — $email. Since we do not store personal data, these rights are already largely guaranteed by the fact that the data stays on your device.';
+    return 'This Privacy Policy is provisional and will be replaced by the final version published on the official website when available.\n\n1) DATA ON YOUR DEVICE. The app does not require an account and does not store personal data on servers operated by the author. The encrypted seed (AES-256-GCM), preferences and consents remain ONLY on your device.\n\n2) DATA SENT TO THIRD PARTIES FOR OPERATION. To display balance and fees the app queries public third-party APIs:\n• mempool.lazarus-xbt.xyz (blockchain explorer).\n• If mempool.lazarus-xbt.xyz is unavailable, the app may query two community Esplora-compatible mirrors (mempool.kilombino.com, mempool.maveth.ca). This can be turned off in Settings.\n• If you enable the automatic price in Settings, the app reads the XBT/USDT price from api.nonkyc.io (NonKYC) on demand. If your value currency is not USD, the app also reads the USDT exchange rates from api.coinbase.com. Both can be turned off in Settings.\nEach request transmits your IP address and the public address of the queried wallet. Private keys and the seed are NEVER transmitted.\n\n3) NO TRACKERS. No analytics, no advertising, no cookies inside the app.\n\n4) RIGHTS (GDPR arts. 13-14). You have the right of access, rectification, erasure and objection by writing to the data controller: $holder — $email. Since we do not store personal data, these rights are already largely guaranteed by the fact that the data stays on your device.';
   }
 
   @override
@@ -2717,7 +2717,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webVaultNoticeBody =>
-      'Here the encrypted seed is stored in the browser (localStorage, with an IndexedDB backup) and the key is wrapped by your password. The vault locks after 10 minutes of inactivity and when the page is hidden, but code running on the page while the vault is unlocked could read the keys: the browser cannot protect against that. For real amounts use the Android app, where the keys stay in the system keyring.';
+      'Here the encrypted seed is stored in the browser (localStorage, with an IndexedDB backup) and the key is wrapped by your password. The vault locks after 10 minutes of inactivity and when the page is hidden, but code running on the page while the vault is unlocked could read the keys: the browser cannot protect against that. For real amounts use the Android app, where the keys stay in the system keyring. Clearing the browser\'s site data (or uninstalling the app with its data) deletes the wallet too: keep your 12/24-word backup.';
 
   @override
   String get webVaultNoticeDownload => 'Get the Android app';

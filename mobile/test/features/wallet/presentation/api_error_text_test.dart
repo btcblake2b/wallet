@@ -72,6 +72,13 @@ void main() {
       );
     });
 
+    test('bad_response ha un motivo (non è più un vicolo cieco)', () {
+      expect(
+        apiErrorReason(loc, 'bad_response'),
+        loc.explorerErrorNodeUnavailable,
+      );
+    });
+
     test('generic non ha un motivo dedicato', () {
       expect(apiErrorReason(loc, 'generic'), isNull);
     });

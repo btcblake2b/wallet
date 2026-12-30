@@ -146,7 +146,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsExplorerMirrorsDesc =>
-      '如果 mempool.guide 无响应，本应用会查询两个社区镜像。关闭后仅使用 mempool.guide。';
+      '如果 mempool.lazarus-xbt.xyz 无响应，本应用会查询两个社区镜像。关闭后仅使用 mempool.lazarus-xbt.xyz。';
 
   @override
   String get settingsSectionInterface => '界面';
@@ -272,7 +272,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get infoPrivacyBasicsBody =>
-      '每次“接收”都会生成新地址：重复使用会把你的付款连起来。App 没有账户也没有遥测，链上数据来自公共 API（mempool.guide），它会看到你的 IP。要最大隐私：用 VPN 或自己的节点，永远不要公开 xpub。';
+      '每次“接收”都会生成新地址：重复使用会把你的付款连起来。App 没有账户也没有遥测，链上数据来自公共 API（mempool.lazarus-xbt.xyz），它会看到你的 IP。要最大隐私：用 VPN 或自己的节点，永远不要公开 xpub。';
 
   @override
   String get infoCoinControlTitle => '硬币控制（UTXO 选择）';
@@ -849,7 +849,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String legalPrivacyContent(String holder, String email) {
-    return '本隐私政策为临时版本，官网正式版本发布后将被其取代。\n\n1) 设备上的数据。本应用不要求注册账户，也不会将个人数据保存在作者的服务器上。加密的助记词（AES-256-GCM）、偏好设置和同意记录仅保存在您的设备上。\n\n2) 为正常运行而发送给第三方的数据。为显示余额和手续费，本应用会查询第三方公共 API：\n• mempool.guide（区块链浏览器）。\n• 如果 mempool.guide 不可用，本应用可能会查询两个社区维护的 Esplora 兼容镜像（mempool.kilombino.com、mempool.maveth.ca）。此选项可在设置中关闭。\n• 如果您在设置中启用自动价格，本应用将按需从 api.nonkyc.io（NonKYC）读取 XBT/USDT 价格。如果计价货币不是 USD，本应用还会从 api.coinbase.com 读取 USDT 汇率。两项均可在设置中关闭。\n每次请求都会传输您的 IP 地址以及所查询钱包的公开地址。私钥和助记词绝不会被传输。\n\n3) 无追踪器。应用内不含任何分析、广告或 Cookie。\n\n4) 权利（GDPR 第 13-14 条）。您有权通过写信给数据控制者行使访问、更正、删除和反对的权利：$holder — $email。由于我们不存储个人数据，这些权利在很大程度上已经通过数据仅保存在您设备上这一事实得到保障。';
+    return '本隐私政策为临时版本，官网正式版本发布后将被其取代。\n\n1) 设备上的数据。本应用不要求注册账户，也不会将个人数据保存在作者的服务器上。加密的助记词（AES-256-GCM）、偏好设置和同意记录仅保存在您的设备上。\n\n2) 为正常运行而发送给第三方的数据。为显示余额和手续费，本应用会查询第三方公共 API：\n• mempool.lazarus-xbt.xyz（区块链浏览器）。\n• 如果 mempool.lazarus-xbt.xyz 不可用，本应用可能会查询两个社区维护的 Esplora 兼容镜像（mempool.kilombino.com、mempool.maveth.ca）。此选项可在设置中关闭。\n• 如果您在设置中启用自动价格，本应用将按需从 api.nonkyc.io（NonKYC）读取 XBT/USDT 价格。如果计价货币不是 USD，本应用还会从 api.coinbase.com 读取 USDT 汇率。两项均可在设置中关闭。\n每次请求都会传输您的 IP 地址以及所查询钱包的公开地址。私钥和助记词绝不会被传输。\n\n3) 无追踪器。应用内不含任何分析、广告或 Cookie。\n\n4) 权利（GDPR 第 13-14 条）。您有权通过写信给数据控制者行使访问、更正、删除和反对的权利：$holder — $email。由于我们不存储个人数据，这些权利在很大程度上已经通过数据仅保存在您设备上这一事实得到保障。';
   }
 
   @override
@@ -2611,7 +2611,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webVaultNoticeBody =>
-      '这里加密的种子保存在浏览器中（localStorage，并在 IndexedDB 中备份），密钥由你的密码包裹。保险库在闲置 10 分钟后以及页面被隐藏时会锁定，但在保险库未锁定时页面上运行的代码可以读取密钥：浏览器无法防范这种情况。真实金额请使用 Android 应用，密钥保存在系统密钥库中。';
+      '这里加密的种子保存在浏览器中（localStorage，并在 IndexedDB 中备份），密钥由你的密码包裹。保险库在闲置 10 分钟后以及页面被隐藏时会锁定，但在保险库未锁定时页面上运行的代码可以读取密钥：浏览器无法防范这种情况。真实金额请使用 Android 应用，密钥保存在系统密钥库中。 清除浏览器中的网站数据（或卸载应用并删除其数据）也会删除钱包：请保留 12/24 个单词的备份。';
 
   @override
   String get webVaultNoticeDownload => '获取 Android 应用';

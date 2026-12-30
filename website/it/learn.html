@@ -104,7 +104,7 @@
       <li>La biometria non sostituisce la password: sblocca l'accesso alla chiave custodita dallo storage sicuro del sistema operativo.</li>
       <li>Se dimentichi la password non c'è alcun reset. L'unica via di ritorno è la frase di recupero — ecco perché esiste il capitolo 3.</li>
     </ul>
-    <p>Nella variante web/PWA la seed cifrata vive nel <code>localStorage</code> del browser: è il massimo che un browser può offrire, ma è più debole del keyring di un telefono — uno script che gira nella pagina mentre il vault è sbloccato può leggere le chiavi in memoria. Per fondi veri usa l'app mobile.</p>
+    <p>Nella variante web/PWA la seed cifrata vive nel <code>localStorage</code> del browser: è il massimo che un browser può offrire, ma è più debole del keyring di un telefono — uno script che gira nella pagina mentre il vault è sbloccato può leggere le chiavi in memoria. Per fondi veri usa l'app mobile. Cancellare i dati del sito dal browser (o disinstallare l'app rimuovendone i dati) elimina anche il wallet: conserva il backup delle 12/24 parole.</p>
 
     <h2 id="rete">5. La rete: bitcoin-blake2b</h2>
     <p>Questo wallet è costruito per <strong>bitcoin-blake2b</strong>, una rete che condivide il design e gli strumenti di Bitcoin ma ha regole proprie: una funzione di hash diversa (BLAKE2b), il suo blocco genesi e la sua community.</p>
@@ -198,7 +198,7 @@
     <h2 id="privacy">13. Privacy: cosa esce dal telefono</h2>
     <ul>
       <li>L'app <strong>non ha account, analytics o telemetria</strong>. Le tue chiavi non lasciano mai il dispositivo.</li>
-      <li>Per leggere saldi e storico interroga un'API pubblica (<code>mempool.guide</code>), che per forza di cose vede il tuo indirizzo IP e gli indirizzi che consulti.</li>
+      <li>Per leggere saldi e storico interroga un'API pubblica (<code>mempool.lazarus-xbt.xyz</code>), che per forza di cose vede il tuo indirizzo IP e gli indirizzi che consulti.</li>
       <li>I mirror comunitari opzionali si possono disattivare da Impostazioni → Strumenti, così viene usata una sola fonte.</li>
       <li>Se attivi il prezzo automatico nelle Impostazioni, l'app legge l'ultimo prezzo XBT/USDT da <code>api.nonkyc.io</code> (NonKYC) su richiesta; con una valuta diversa da USD legge anche i cambi USDT da <code>api.coinbase.com</code>. Mai in polling, disattivabile dalle Impostazioni.</li>
       <li>Per una privacy più forte: usa una VPN, oppure punta l'app al tuo nodo, e non pubblicare mai la xpub.</li>

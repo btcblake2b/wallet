@@ -1,4 +1,4 @@
-// FLOW: Verifica Integrazione API Esploratore (mempool.guide)
+// FLOW: Verifica Integrazione API Esploratore (mempool.lazarus-xbt.xyz)
 //
 // Schermata dimostrativa: mostra saldo, tx count e altezza del blocco tip
 // per un indirizzo inserito dall'utente (default: indirizzo di test verificato).
@@ -71,7 +71,7 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
       _errorDetail = null;
     });
     try {
-      // STEP: 2 — saldo da mempool.guide (unica fonte).
+      // STEP: 2 — saldo da mempool.lazarus-xbt.xyz (unica fonte).
       final balance = await _api.addressBalance(address);
       // STEP: 3 — altezza del blocco tip.
       final height = await _api.tipHeight();

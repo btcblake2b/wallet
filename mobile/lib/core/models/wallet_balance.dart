@@ -1,5 +1,5 @@
 /// Modelli dati dell'API Esplora-compatibile della rete bitcoin-blake2b
-/// (mempool.guide, unica fonte per le letture on-chain dal 2026-09-08).
+/// (mempool.lazarus-xbt.xyz, unica fonte per le letture on-chain dal 2026-09-08).
 /// Valori in SATOSHI (interi): per la UI convertire dividendo per 1e8.
 /// Stile: pattern canonico del progetto — classi manuali, const constructor,
 /// final fields, fallback sicuri. Niente Freezed/JsonSerializable.

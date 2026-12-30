@@ -5,7 +5,7 @@ import '../config/bitcoin_network_config.dart';
 
 /// Politica di processo sull'uso dei mirror Esplora comunitari (failover).
 ///
-/// PERCHÉ (2026-09-16): la scelta "usa solo mempool.guide" deve essere visibile
+/// PERCHÉ (2026-09-16): la scelta "usa solo mempool.lazarus-xbt.xyz" deve essere visibile
 /// sia al layer rete (`ExplorerApi`, `BitcoinService`) sia alla UI
 /// (Impostazioni). Un'iniezione per-istanza non basterebbe: il
 /// [BitcoinService] viene creato una sola volta nel bootstrap dell'app e vive
@@ -13,17 +13,19 @@ import '../config/bitcoin_network_config.dart';
 /// di verità — stesso criterio dei registri statici già presenti nel progetto
 /// (`PendingSendRegistry`, `BalanceCache`).
 ///
-/// ON (default) → quando mempool.guide è indisponibile l'app può ripiegare sui
+/// ON (default) → quando mempool.lazarus-xbt.xyz è indisponibile l'app può ripiegare sui
 /// mirror comunitari. OFF → una sola fonte per letture E broadcast: nessun dato
 /// (IP, indirizzo, tx) viene inviato ai mirror.
 class ExplorerMirrors extends ChangeNotifier {
   ExplorerMirrors({FlutterSecureStorage? storage, bool? webMirrorsRequired})
       : _storage = storage ?? const FlutterSecureStorage(),
-        // PERCHÉ (web): `mempool.guide` non manda header CORS (verificato il
-        // 17/09 su GET e OPTIONS) → dal browser i mirror comunitari non sono
-        // un ripiego ma **l'unica via di rete disponibile**. Parametro
-        // iniettabile (default `kIsWeb`) per coprire anche il ramo opposto nei
-        // test, dove `kIsWeb` è sempre false.
+        // PERCHÉ (web): dal browser la lista degli host è l'unica via di rete
+        // (i mirror sono sempre attivi: il toggle è nascosto). Storicamente il
+        // primario non mandava header CORS (17/09/2026, poi risolto: il nuovo
+        // `mempool.lazarus-xbt.xyz` espone `Access-Control-Allow-Origin: *`,
+        // verificato il 29/12/2026) → un OFF lascerebbe l'app web senza rete e
+        // senza modo di riattivarla. Parametro iniettabile (default `kIsWeb`)
+        // per coprire anche il ramo opposto nei test, dove `kIsWeb` è false.
         _webMirrorsRequired = webMirrorsRequired ?? kIsWeb;
 
   /// Istanza di processo. I test la sostituiscono con uno storage mockato.
